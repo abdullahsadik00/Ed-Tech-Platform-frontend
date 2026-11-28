@@ -87,3 +87,17 @@ These feed into the scores above. They're listed separately because enterprise b
 - an audit log exists,
 - backups have been restore-tested, and
 - no High security findings remain open.
+
+## 5. Re-assessment after Phase 0 (2026-11-28, branch not yet merged)
+
+The same method and caps as §1 apply. Only dimensions with new evidence changed.
+
+| Dimension | Before | After | Evidence | Remaining cap |
+|---|---|---|---|---|
+| Security | 1.0 | **2.0** | SEC-01 fixed and the exploit re-tested in a browser (not executed). SEC-02, SEC-04 and SEC-12 fixed. 0 BE / 2 moderate FE advisories. 20 BE security tests (16 fail on old code). | Open Highs (SEC-03/05/07/20) cap at 2 |
+| Frontend | 2.0 | **2.5** | Type-aware safe player; logout; expired/rejected session handling; enroll-flow fix; 45 unit tests | Mock settings UI, no route splitting, no CSP |
+| Testing | 2.0 | **2.5** | BE 22 → 64 integration tests; FE 0 → 45 unit tests in CI; 15/15 browser e2e run (not yet committed) | No committed e2e, no coverage gate, no tenant tests |
+| DevOps | 1.5 | **2.0** | Seed no longer destructive by default; `high` audit gates in both CIs; FE tests in CI | No staging, observability or DR runbook |
+| **Overall (10 dims)** | **1.8** | **2.1** | | |
+
+**Confidence: High** for code and test evidence. These scores apply in production only once the branch is merged and deployed.

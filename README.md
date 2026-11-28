@@ -74,7 +74,9 @@ VITE_API_URL="http://localhost:3000"
 npm run build    # type-check (tsc -b) + production build to dist/
 npm run preview  # preview the production build
 npm run lint     # ESLint
+npm test         # Vitest unit tests (media URL safety, API client, session expiry)
 ```
 
 See `docs/SETUP.md` for full backend + frontend setup, and `docs/ARCHITECTURE.md`,
 `docs/FLOW.md`, `docs/PRD.md` for design details.
+Current status, audit findings and roadmap: `PROJECT_STATUS.md`, `docs/audit/`, `docs/ENTERPRISE_ROADMAP.md`.

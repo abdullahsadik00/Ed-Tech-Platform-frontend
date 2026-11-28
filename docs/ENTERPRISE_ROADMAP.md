@@ -56,6 +56,29 @@ gantt
 
 **Exit criteria:** no Critical findings; no high-severity audit advisories; the probe from this audit returns 4xx (not 500) for bad input; new tests for each fix.
 
+### Phase 0 status: implemented 2026-11-28 (branch `claude/modest-galileo-v95hgu`, awaiting review)
+
+| Item | Status | Commits | Evidence |
+|---|---|---|---|
+| 1.1 SEC-01 XSS | ✅ Done (CSP deferred, see below) | BE `d7cdaa8`, FE `56b11e5` | BE rejects non-https media URLs (tests). FE resolver rebuilds embed URLs; iframe sandboxed. Original exploit re-run in a browser: **not executed**. |
+| 1.2 SEC-02 content gating | ✅ Done | BE `d7cdaa8`, FE `698147a` | Anonymous/unenrolled users get `content: null, locked: true`; enrolled, owner and free lessons get content (tests + e2e) |
+| 1.3 SEC-04 bans | ✅ Done | BE `1ffc159` | Login 403; existing tokens 401 (tests) |
+| 1.4 SEC-10 dependencies | ✅ Done (2 moderate FE remain) | BE `591889d`, FE `3d433ff` | BE 8 → 0 advisories; FE 8 → 2 moderate (react-router, fix only in v7). CI gates at `high` in both repos. Zod 4 adopted, with a fix for its `.partial()` default behaviour. |
+| 1.5 BUG-08 / SEC-09 validation | ✅ Done | BE `f369dcb` | Bad ids/filters 400, `limit ≤ 50`, malformed JSON 400, oversize 413, race 409 (tests) |
+| 1.6 BUG-01 ordering | ✅ Done | BE `d7cdaa8`, FE `56b11e5` | API sorts by `order, id`; editor appends sections. No data backfill needed. |
+| 1.7 BUG-03/04 logout + 401 | ✅ Done | FE `7a492f4` | Account menu with Log out; expired or rejected sessions redirect to login (unit tests + e2e) |
+| 1.8 SEC-12 seed in prod | ✅ Done (**action needed**) | BE `b094d09` | On Vercel the seed runs only with `DEMO_MODE=true`. **Set it on the public demo project** if it should keep resetting. |
+| 1.9 BUG-02 document lessons | ✅ Done | FE `56b11e5` | DOCUMENT/PRESENTATION/INTERACTIVE open as links; AUDIO uses `<audio>` (tests + e2e) |
+| Extra: enroll → player bounce | ✅ Fixed (pre-existing bug found in e2e) | FE `698147a` | Reproduced on the pre-Phase-0 build; fixed and re-verified |
+
+**Tests:** BE 22 → 64 integration tests. FE 0 → 45 unit tests. Plus a 15-check browser e2e run (not committed; a Playwright suite is roadmap 9.4).
+
+**Carried into Phase 1:**
+- **CSP / security headers (3.5).** FE `vercel.json` uses the legacy `routes` syntax, which can't be combined with `headers`, so this needs the TD-12 migration to `rewrites` first. Kept out of Phase 0 to avoid an unreviewed hosting-config change.
+- **Clean-up of pre-existing unsafe rows.** `npm run report:unsafe-media` lists them (read-only). Deleting or rewriting them needs explicit approval. The FE already refuses to render them.
+- **react-router v7 upgrade** (clears the last 2 moderate advisories).
+- **Found during e2e:** login honours a remembered `from` path even when it belongs to another role (a student lands on `/teacher`; API still enforces, SEC-14). Toasts in the top-right overlap the new account menu for a few seconds.
+
 ## 2. Architecture improvements
 
 | # | Item | Why | What changes | Benefit | Depends on | Cx | Seq |
