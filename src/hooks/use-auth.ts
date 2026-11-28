@@ -1,13 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { api, ApiError } from '@/lib/api';
 
-type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
+export type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
 
-type User = {
+export type User = {
   id: string;
   role: UserRole;
   email: string;
   name: string;
+  isEmailVerified: boolean;
 };
 
 type SignUpInput = {
@@ -15,19 +17,36 @@ type SignUpInput = {
   lastName: string;
   email: string;
   password: string;
+  /** INSTRUCTOR opens an application for admin review; the account starts as a student. */
   role: 'STUDENT' | 'INSTRUCTOR';
+};
+
+/** `unknown` until the session has been checked with the server on load. */
+export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous';
+
+type ApiUser = {
+  id: number | string;
+  role: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  isEmailVerified?: boolean;
 };
 
 type AuthState = {
   user: User | null;
+  status: AuthStatus;
   isAuthenticated: boolean;
-  token: string | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  signUp: (input: SignUpInput) => Promise<{ ok: boolean; error?: string }>;
-  logout: () => void;
+  /** Checks the cookie session with the server. Called once when the app loads. */
+  hydrate: () => Promise<void>;
+  login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signUp: (input: SignUpInput) => Promise<{ ok: boolean; error?: string; applicationPending?: boolean }>;
+  /** Ends the session on the server and locally. */
+  logout: () => Promise<void>;
+  /** Forgets the user locally only (the server already rejected the session). */
+  clear: () => void;
+  markEmailVerified: () => void;
 };
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 const roleMap: Record<string, UserRole> = {
   STUDENT: 'student',
@@ -37,81 +56,84 @@ const roleMap: Record<string, UserRole> = {
   SUPPORT: 'teacher',
 };
 
-function toUser(user: {
-  id: number | string;
-  role: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-}): User {
+export function toUser(user: ApiUser): User {
   return {
     id: String(user.id),
     role: roleMap[user.role] ?? 'student',
     email: user.email,
     name: `${user.firstName} ${user.lastName}`,
+    isEmailVerified: user.isEmailVerified ?? false,
   };
 }
+
+const signedIn = (user: User) => ({ user, status: 'authenticated' as const, isAuthenticated: true });
+const signedOut = { user: null, status: 'anonymous' as const, isAuthenticated: false };
+
+const message = (error: unknown, fallback: string) => (error instanceof ApiError ? error.message : fallback);
 
 export const useAuth = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
+      status: 'unknown',
       isAuthenticated: false,
-      token: null,
-      login: async (email: string, password: string) => {
-        try {
-          const res = await fetch(`${API_URL}/api/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.message || 'Login failed');
 
-          const { user, token } = data.data;
-          set({
-            user: toUser(user),
-            isAuthenticated: true,
-            token,
-          });
-          return true;
+      hydrate: async () => {
+        try {
+          const res = await api.get<{ data: { user: ApiUser } }>('/api/auth/me');
+          set(signedIn(toUser(res.data.user)));
         } catch (error) {
-          console.error('Login failed:', error);
-          return false;
+          // Only a definite "no session" signs out; a network blip keeps the last known state.
+          if (error instanceof ApiError && (error.status === 401 || error.status === 403)) set(signedOut);
+          else set((s) => ({ status: s.user ? 'authenticated' : 'anonymous', isAuthenticated: !!s.user }));
         }
       },
-      signUp: async (input: SignUpInput) => {
-        try {
-          const res = await fetch(`${API_URL}/api/auth/signup`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(input),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.message || 'Sign up failed');
 
-          const { user, token } = data.data;
-          set({
-            user: toUser(user),
-            isAuthenticated: true,
-            token,
-          });
+      login: async (email, password) => {
+        try {
+          const res = await api.post<{ data: { user: ApiUser } }>('/api/auth/login', { email, password });
+          set(signedIn(toUser(res.data.user)));
           return { ok: true };
         } catch (error) {
-          const message =
-            error instanceof Error ? error.message : 'Sign up failed';
-          return { ok: false, error: message };
+          return { ok: false, error: message(error, 'Login failed') };
         }
       },
-      logout: () => set({ user: null, isAuthenticated: false, token: null }),
+
+      signUp: async (input) => {
+        try {
+          const res = await api.post<{ data: { user: ApiUser; instructorApplication?: { status: string } } }>(
+            '/api/auth/signup',
+            input
+          );
+          set(signedIn(toUser(res.data.user)));
+          return { ok: true, applicationPending: res.data.instructorApplication?.status === 'PENDING' };
+        } catch (error) {
+          const first = error instanceof ApiError ? error.errors[0]?.message : undefined;
+          return { ok: false, error: first ?? message(error, 'Sign up failed') };
+        }
+      },
+
+      logout: async () => {
+        try {
+          await api.post('/api/auth/logout');
+        } catch {
+          // Even if the server can't be reached, forget the user on this device.
+        }
+        set(signedOut);
+      },
+
+      clear: () => set(signedOut),
+
+      markEmailVerified: () => set((s) => (s.user ? { user: { ...s.user, isEmailVerified: true } } : {})),
     }),
     {
       name: 'auth-storage',
-      partialize: (state) => ({
-        user: state.user,
-        isAuthenticated: state.isAuthenticated,
-        token: state.token,
-      }),
+      // v1: the session moved to httpOnly cookies. Only a display copy of the user is
+      // kept, so the UI can render instantly; the server confirms it on load.
+      version: 1,
+      partialize: (state) => ({ user: state.user }),
+      // Older versions stored the JWT here. Drop it so no token stays readable by scripts.
+      migrate: (persisted) => ({ user: (persisted as { user?: User | null })?.user ?? null }),
     }
   )
 );

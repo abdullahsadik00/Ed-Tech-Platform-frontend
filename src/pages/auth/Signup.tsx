@@ -21,9 +21,9 @@ const SignupPage = () => {
     const result = await signUp({ firstName, lastName, email, password, role });
     setLoading(false);
     if (result.ok) {
-      navigate(role === 'INSTRUCTOR' ? '/teacher' : '/student', {
-        replace: true,
-      });
+      // Teaching needs admin approval (SEC-05): applicants start as students and can
+      // follow their application on the "Teach on EdTech" page.
+      navigate(result.applicationPending ? '/student/teach' : '/student', { replace: true });
     } else {
       setError(result.error || 'Sign up failed');
     }
@@ -97,16 +97,18 @@ const SignupPage = () => {
               id="password"
               type="password"
               required
-              minLength={6}
+              minLength={10}
+              maxLength={72}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
+              placeholder="At least 10 characters"
               className="w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
           </div>
 
           <div>
-            <span className="block text-sm font-medium mb-1">I am a…</span>
+            <span className="block text-sm font-medium mb-1">I want to…</span>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -117,7 +119,7 @@ const SignupPage = () => {
                     : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                 }`}
               >
-                Student
+                Learn
               </button>
               <button
                 type="button"
@@ -128,9 +130,14 @@ const SignupPage = () => {
                     : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                 }`}
               >
-                Instructor
+                Teach too
               </button>
             </div>
+            {role === 'INSTRUCTOR' && (
+              <p className="mt-2 text-xs text-gray-500">
+                You&apos;ll start as a learner. Your request to teach goes to our team for review.
+              </p>
+            )}
           </div>
 
           <button

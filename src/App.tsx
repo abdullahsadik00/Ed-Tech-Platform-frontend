@@ -17,21 +17,25 @@ const queryClient = new QueryClient({
 })
 const router = createBrowserRouter(routes)
 
-// The API rejected the stored session (expired, revoked or account disabled):
-// sign out locally, drop cached data, and send the user to the login page (BUG-04).
+// The session couldn't be renewed (expired, revoked or account disabled): sign out
+// locally, drop cached data, and send the user to the login page.
 setUnauthorizedHandler(() => {
-  if (!useAuth.getState().isAuthenticated) return
-  useAuth.getState().logout()
+  if (useAuth.getState().status !== 'authenticated') return
+  useAuth.getState().clear()
   queryClient.clear()
   toast.error('Your session has ended. Please log in again.')
   router.navigate('/login', { state: { from: window.location.pathname } })
 })
 
+// Confirm the cookie session with the server once on load.
+useAuth.getState().hydrate()
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <Toaster position="top-right" richColors />
+      {/* Bottom-right, so toasts don't cover the account menu in the header. */}
+      <Toaster position="bottom-right" richColors />
     </QueryClientProvider>
   )
 }

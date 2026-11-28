@@ -27,8 +27,8 @@ export function Header() {
 
   // Signs out on this device and drops cached data so the next user of a shared
   // device can't see it (BUG-03).
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     queryClient.clear();
     navigate("/login", { replace: true });
   }

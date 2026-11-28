@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
+import { postLoginPath } from '@/lib/redirect';
 
 // Public demo accounts, created by the backend seed (prisma/seed.ts).
 const DEMO_ACCOUNTS = [
-  { label: 'Demo student', email: 'demo.student@example.com', home: '/student' },
-  { label: 'Demo instructor', email: 'demo.instructor@example.com', home: '/teacher' },
+  { label: 'Demo student', email: 'demo.student@example.com' },
+  { label: 'Demo instructor', email: 'demo.instructor@example.com' },
 ] as const;
 const DEMO_PASSWORD = 'Demo@1234';
 
@@ -24,23 +25,23 @@ const LoginPage = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const success = await login(email, password);
+    const result = await login(email, password);
     setLoading(false);
-    if (success) {
-      const role = useAuth.getState().user?.role;
-      navigate(from || (role === 'teacher' ? '/teacher' : '/student'), { replace: true });
+    if (result.ok) {
+      // A remembered path is only honoured if it belongs to this role (SEC-14).
+      navigate(postLoginPath(useAuth.getState().user?.role, from), { replace: true });
     } else {
-      setError('Invalid email or password');
+      setError(result.error || 'Invalid email or password');
     }
   };
 
   const handleDemoLogin = async (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setError('');
     setLoading(true);
-    const success = await login(account.email, DEMO_PASSWORD);
+    const result = await login(account.email, DEMO_PASSWORD);
     setLoading(false);
-    if (success) {
-      navigate(from || account.home, { replace: true });
+    if (result.ok) {
+      navigate(postLoginPath(useAuth.getState().user?.role, from), { replace: true });
     } else {
       setError('The demo is unavailable right now. Please try again shortly.');
     }
@@ -72,9 +73,14 @@ const LoginPage = () => {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label htmlFor="password" className="block text-sm font-medium">
+                Password
+              </label>
+              <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <input
               id="password"
               type="password"

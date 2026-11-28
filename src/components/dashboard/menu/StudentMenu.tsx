@@ -8,6 +8,7 @@ import {
   FolderOpen,
   Settings,
   CalendarDays,
+  GraduationCap,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
@@ -21,6 +22,7 @@ const menuItems = [
   { to: '/student/calendar',  end: false, icon: CalendarDays,     label: 'Calendar' },
   { to: '/student/messages',  end: false, icon: MessageSquare,    label: 'Messages' },
   { to: '/student/resources', end: false, icon: FolderOpen,       label: 'Resources' },
+  { to: '/student/teach',     end: false, icon: GraduationCap,    label: 'Teach on EdTech' },
   { to: '/student/settings',  end: false, icon: Settings,         label: 'Settings' },
 ];
 
