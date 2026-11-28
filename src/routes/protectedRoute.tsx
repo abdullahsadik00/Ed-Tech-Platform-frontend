@@ -1,7 +1,8 @@
 // src/components/ProtectedRoute.tsx
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
+import { isTokenExpired } from '@/lib/session';
 
 type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
 
@@ -22,12 +23,18 @@ export const ProtectedRoute = ({
   redirectPath = '/login',
   fallback = null,
 }: ProtectedRouteProps) => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, token, logout } = useAuth();
   const location = useLocation();
   const currentPath = location.pathname;
 
+  // A persisted session whose token has expired is treated as signed out (BUG-04).
+  const expired = isAuthenticated && isTokenExpired(token);
+  useEffect(() => {
+    if (expired) logout();
+  }, [expired, logout]);
+
   // If not authenticated, redirect to login
-  if (!isAuthenticated) {
+  if (!isAuthenticated || expired) {
     return (
       <Navigate
         to={redirectPath}
