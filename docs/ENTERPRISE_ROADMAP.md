@@ -60,16 +60,16 @@ gantt
 
 | Item | Status | Commits | Evidence |
 |---|---|---|---|
-| 1.1 SEC-01 XSS | ✅ Done (CSP deferred, see below) | BE `d7cdaa8`, FE `56b11e5` | BE rejects non-https media URLs (tests). FE resolver rebuilds embed URLs; iframe sandboxed. Original exploit re-run in a browser: **not executed**. |
-| 1.2 SEC-02 content gating | ✅ Done | BE `d7cdaa8`, FE `698147a` | Anonymous/unenrolled users get `content: null, locked: true`; enrolled, owner and free lessons get content (tests + e2e) |
-| 1.3 SEC-04 bans | ✅ Done | BE `1ffc159` | Login 403; existing tokens 401 (tests) |
-| 1.4 SEC-10 dependencies | ✅ Done (2 moderate FE remain) | BE `591889d`, FE `3d433ff` | BE 8 → 0 advisories; FE 8 → 2 moderate (react-router, fix only in v7). CI gates at `high` in both repos. Zod 4 adopted, with a fix for its `.partial()` default behaviour. |
-| 1.5 BUG-08 / SEC-09 validation | ✅ Done | BE `f369dcb` | Bad ids/filters 400, `limit ≤ 50`, malformed JSON 400, oversize 413, race 409 (tests) |
-| 1.6 BUG-01 ordering | ✅ Done | BE `d7cdaa8`, FE `56b11e5` | API sorts by `order, id`; editor appends sections. No data backfill needed. |
-| 1.7 BUG-03/04 logout + 401 | ✅ Done | FE `7a492f4` | Account menu with Log out; expired or rejected sessions redirect to login (unit tests + e2e) |
-| 1.8 SEC-12 seed in prod | ✅ Done (**action needed**) | BE `b094d09` | On Vercel the seed runs only with `DEMO_MODE=true`. **Set it on the public demo project** if it should keep resetting. |
-| 1.9 BUG-02 document lessons | ✅ Done | FE `56b11e5` | DOCUMENT/PRESENTATION/INTERACTIVE open as links; AUDIO uses `<audio>` (tests + e2e) |
-| Extra: enroll → player bounce | ✅ Fixed (pre-existing bug found in e2e) | FE `698147a` | Reproduced on the pre-Phase-0 build; fixed and re-verified |
+| 1.1 SEC-01 XSS | ✅ Done (CSP deferred, see below) | BE `cdcc0e2`, FE `71fe721` | BE rejects non-https media URLs (tests). FE resolver rebuilds embed URLs; iframe sandboxed. Original exploit re-run in a browser: **not executed**. |
+| 1.2 SEC-02 content gating | ✅ Done | BE `cdcc0e2`, FE `ee41873` | Anonymous/unenrolled users get `content: null, locked: true`; enrolled, owner and free lessons get content (tests + e2e) |
+| 1.3 SEC-04 bans | ✅ Done | BE `69b031b` | Login 403; existing tokens 401 (tests) |
+| 1.4 SEC-10 dependencies | ✅ Done (2 moderate FE remain) | BE `df5b9d4`, FE `82ee519` | BE 8 → 0 advisories; FE 8 → 2 moderate (react-router, fix only in v7). CI gates at `high` in both repos. Zod 4 adopted, with a fix for its `.partial()` default behaviour. |
+| 1.5 BUG-08 / SEC-09 validation | ✅ Done | BE `e8ef1e0` | Bad ids/filters 400, `limit ≤ 50`, malformed JSON 400, oversize 413, race 409 (tests) |
+| 1.6 BUG-01 ordering | ✅ Done | BE `cdcc0e2`, FE `71fe721` | API sorts by `order, id`; editor appends sections. No data backfill needed. |
+| 1.7 BUG-03/04 logout + 401 | ✅ Done | FE `6b73646` | Account menu with Log out; expired or rejected sessions redirect to login (unit tests + e2e) |
+| 1.8 SEC-12 seed in prod | ✅ Done (**action needed**) | BE `13263db` | On Vercel the seed runs only with `DEMO_MODE=true`. **Set it on the public demo project** if it should keep resetting. |
+| 1.9 BUG-02 document lessons | ✅ Done | FE `71fe721` | DOCUMENT/PRESENTATION/INTERACTIVE open as links; AUDIO uses `<audio>` (tests + e2e) |
+| Extra: enroll → player bounce | ✅ Fixed (pre-existing bug found in e2e) | FE `ee41873` | Reproduced on the pre-Phase-0 build; fixed and re-verified |
 
 **Tests:** BE 22 → 64 integration tests. FE 0 → 45 unit tests. Plus a 15-check browser e2e run (not committed; a Playwright suite is roadmap 9.4).
 
@@ -83,15 +83,15 @@ gantt
 
 | Item | Status | Commits (BE / FE) | Evidence |
 |---|---|---|---|
-| 2.6 Same-site API routing | ✅ | FE `780e9af` | `vercel.json` `/api` rewrite; Vite dev/preview proxy |
-| 3.1 Cookie sessions + refresh rotation | ✅ | BE `bc951cf` / FE `655957a` | 21 session tests; e2e: silent refresh, logout revocation, no JS-readable token |
-| 3.2 Auth rate limits (shared store) + failed-login audit | ✅ | BE `8fc499b` | 8 tests (per account, per IP, signup, refresh, audit rows) |
-| 3.3 Reset / verify / change password | ✅ (needs `RESEND_API_KEY` in prod) | BE `5f8d9b5` / FE `655957a`, `4057165` | 16 tests; e2e verify, reset and change flows |
-| 3.4 Instructor approval + admin-only featuring | ✅ | BE `561f053`, `6403852` / FE `655957a` | 16 tests; e2e apply → admin approve → instructor |
-| 3.5 SPA security headers + CSP | ✅ | FE `780e9af` | e2e with the exact headers: 0 CSP violations |
-| 3.7 Enumeration, token transport, JWT hardening | ✅ | BE `bc951cf`, `8fc499b` | tests for body/raw tokens, `alg: none`, secret length |
-| react-router v7 | ✅ | FE `655957a` | FE audit: 0 advisories |
-| SEC-14 role-aware redirects and guards | ✅ | FE `655957a` | 10 unit tests; e2e |
+| 2.6 Same-site API routing | ✅ | FE `3c7ff8e` | `vercel.json` `/api` rewrite; Vite dev/preview proxy |
+| 3.1 Cookie sessions + refresh rotation | ✅ | BE `62a2011` / FE `764bd2b` | 21 session tests; e2e: silent refresh, logout revocation, no JS-readable token |
+| 3.2 Auth rate limits (shared store) + failed-login audit | ✅ | BE `5005704` | 8 tests (per account, per IP, signup, refresh, audit rows) |
+| 3.3 Reset / verify / change password | ✅ (needs `RESEND_API_KEY` in prod) | BE `9487ff3` / FE `764bd2b`, `5584de4` | 16 tests; e2e verify, reset and change flows |
+| 3.4 Instructor approval + admin-only featuring | ✅ | BE `2795488`, `baa2123` / FE `764bd2b` | 16 tests; e2e apply → admin approve → instructor |
+| 3.5 SPA security headers + CSP | ✅ | FE `3c7ff8e` | e2e with the exact headers: 0 CSP violations |
+| 3.7 Enumeration, token transport, JWT hardening | ✅ | BE `62a2011`, `5005704` | tests for body/raw tokens, `alg: none`, secret length |
+| react-router v7 | ✅ | FE `764bd2b` | FE audit: 0 advisories |
+| SEC-14 role-aware redirects and guards | ✅ | FE `764bd2b` | 10 unit tests; e2e |
 
 **Rollout:** see the checklist in `PROJECT_STATUS.md` (env vars, deploy order, `LEGACY_BEARER_TOKEN` window, first admin).
 
