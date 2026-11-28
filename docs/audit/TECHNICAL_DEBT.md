@@ -1,4 +1,4 @@
-# Technical Debt Report
+# Technical Debt
 
 Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 
@@ -15,7 +15,7 @@ Debt is rated on **interest**, meaning how much it slows or endangers work while
 | TD-05 | **Speculative schema (~21 unused models).** Quiz, Question, QuizAttempt, Assignment, AssignmentSubmission, Certificate, Discussion, DiscussionReply, DiscussionTag, Note, Resource, Achievement, Notification, CourseAnalytics, SupportTicket, TicketResponse, DeviceToken, CourseResource, CourseAnnouncement, Bookmark, Profile. Several are under-specified (`Bookmark` has no target; `Assignment.User` relation is ambiguous; `OTPType` enum unused). | BE `schema.prisma` | Medium. A migration surface with no behaviour | M | Keep, but treat each model as a draft and redesign it when the feature is built. Don't build on it blindly. |
 | TD-06 | **No referential delete policy.** Most relations have the default (`Restrict`). Deleting a user or course is impossible without manual cascades, and there are no deletion endpoints. | BE `schema.prisma` | Medium. Blocks GDPR/DPDP erasure | M | Decide soft delete vs. cascade per entity, then migrate |
 | TD-07 | **Dependency hygiene.** `@types/react@19` with `react@18`. `@types/react-router-dom@5` with RR 6 (RR 6 ships its own types). Both `radix-ui` (meta) and 11 individual `@radix-ui/*`. Both `react-router` and `react-router-dom`. Deprecated `@shadcn/ui@0.0.4` dev dependency. Build tools (`tailwindcss`, `@tailwindcss/vite`) in `dependencies`. Prisma 6.2 (6.19 available). Plus 16 audit advisories (SEC-10). | FE/BE `package.json` | **High**. Type mismatches and security exposure | S–M | Align types, de-duplicate Radix, run `npm audit fix`, add Dependabot |
-| TD-08 | **No service layer.** Controllers mix HTTP, validation, authorization and persistence. Multi-step writes aren't transactional (`progress.controller.ts:79-113`). Ownership checks are duplicated in three places. | BE `src/controllers/*` | **High**. Payments and webhooks will need to reuse enrollment logic | M–L | Extract `services/` incrementally, one module at a time (see RECOMMENDED_ARCHITECTURE) |
+| TD-08 | **No service layer.** Controllers mix HTTP, validation, authorization and persistence. Multi-step writes aren't transactional (`progress.controller.ts:79-113`). Ownership checks are duplicated in three places. | BE `src/controllers/*` | **High**. Payments and webhooks will need to reuse enrollment logic | M–L | Extract `services/` incrementally, one module at a time (see docs/audit/RECOMMENDED_ARCHITECTURE.md) |
 | TD-09 | **Two FE HTTP clients.** `use-auth.ts` uses raw `fetch` and `lib/api.ts` is a wrapper. Two `API_URL` constants. `api.ts` assumes a JSON body and ignores field errors. | FE | Medium | S | Single client with 401 handling, JSON guard, typed errors |
 | TD-10 | **No shared API contract.** Types are copied by hand (`FE src/types/course.ts`), and drift already exists (BUG-12). API docs are hand-written in two repos. | FE/BE | **High** as the API grows | M | Zod → OpenAPI → generated FE client; CI diff check |
 | TD-11 | **No API versioning.** Everything is under `/api/*`. | BE `src/app.ts:43-48` | Medium | S | Mount the same routers at `/api/v1`, keep `/api` as an alias during migration |
@@ -27,6 +27,9 @@ Debt is rated on **interest**, meaning how much it slows or endangers work while
 | TD-17 | **Toggle-style publish endpoint** | BE `course.controller.ts:206` | Low | S | `PUT /publish` + `PUT /unpublish`, or `PATCH { status }` |
 | TD-18 | **Hard-coded currency symbol** (`₹`) while `currency` is a field | FE `CourseDetail.tsx:631`, `CourseListing.tsx:69` | Low | S | `Intl.NumberFormat(locale, { style: 'currency', currency })` |
 | TD-19 | **Lint warnings left in** (9), including hook-dependency warnings in the player | FE | Low | S | Fix and make warnings fail CI (`--max-warnings 0`) |
+| TD-21 | **BE type-check excludes tests and seed.** `tsconfig.json` `include: ["src"]`, so CI `tsc --noEmit` never checks `tests/` or `prisma/seed.ts`. | BE `tsconfig.json` | Low | S | Add a `tsconfig.test.json` or widen `include` for `--noEmit` |
+| TD-22 | **Process docs don't match practice.** CONTRIBUTING requires GPG-signed commits and tests per change. Most commits are unsigned, and the FE has no tests. commitlint is configured, but no hook enforces it. | FE `CONTRIBUTING.md`, `.commitlintrc.json` | Low | S | Make the rules true (CI checks) or drop them |
+| TD-23 | **No tenant dimension in any model or query.** Global unique slugs and a single role per user. | BE `schema.prisma` | **High** (CLAUDE.md requires multi-tenancy) | L | Tenancy foundation before module extraction (roadmap 2.8) |
 | TD-20 | **Tests cover only the happy core.** No tests for section/lesson update and delete, publish validation, pagination, query validation, or the ban path. FE has none. | BE `tests/*` | **High** | M | See the roadmap testing track |
 
 ## 2. Debt by theme

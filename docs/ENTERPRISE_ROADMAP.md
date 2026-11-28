@@ -23,7 +23,8 @@ gantt
   Auth rate limit, audit, reset, verify  :p1b, after p1a, 7d
   Instructor approval, seed split        :p1c, after p0b, 5d
   section Phase 2 · Foundations
-  Service layer + OpenAPI + v1           :p2a, after p1b, 15d
+  Tenancy foundation (orgs, memberships) :p2t, after p1b, 15d
+  Service layer + OpenAPI + v1           :p2a, after p2t, 15d
   Observability (pino, Sentry, health)   :p2b, after p0b, 5d
   Schema clean-up + indexes              :p2c, after p2a, 5d
   Authoring edit/reorder, docs lessons   :p2d, after p0c, 8d
@@ -59,12 +60,13 @@ gantt
 
 | # | Item | Why | What changes | Benefit | Depends on | Cx | Seq |
 |---|---|---|---|---|---|---|---|
-| 2.1 | **Service layer, one module at a time** | Reuse (webhooks, admin), transactions, testability | `src/modules/<domain>/{routes,controller,service,schemas,dto}.ts`. Controllers become thin. Services own authorization and `$transaction`. Start with enrollment and progress. | Payments can reuse `enroll()`; fewer missed checks | Phase 0 | L | Phase 2 |
+| 2.1 | **Service layer, one module at a time** | Reuse (webhooks, admin), transactions, testability | `src/modules/<domain>/{routes,controller,service,schemas,dto}.ts`. Controllers become thin. Services own authorization, tenant scoping and `$transaction`. Start with enrollment and progress. | Payments can reuse `enroll()`; fewer missed checks | Phase 0, 2.8 (tenant context type) | L | Phase 2 |
 | 2.2 | **Explicit read DTOs** | Stop over-exposure by default | `toPublicCourse()`, `toLearnerLesson()`, etc. Never return raw Prisma rows. | Prevents future SEC-02-class bugs | 2.1 | M | with 2.1 |
 | 2.3 | **Central policy helpers** | Scattered authZ | `can(user, 'course:update', course)`. Replace the three ownership helpers. | Auditable permissions | 2.1 | M | with 2.1 |
 | 2.4 | **Contract-first API** | Type drift | Zod → OpenAPI 3.1 (`zod-to-openapi`) served at `/api/v1/openapi.json`. FE generates types and client in CI. | No hand-copied types | 2.1 | M | Phase 2 |
 | 2.5 | **`/api/v1` versioning** | Safe evolution | Mount routers at `/api/v1`; keep `/api` as a deprecated alias for one release | Non-breaking changes | — | S | Phase 2 |
 | 2.6 | **Same-site API routing** | Required for cookie auth | FE `vercel.json` rewrite `/api/:path* → backend`, or custom domains `app.` and `api.` | First-party cookies; simpler CORS | — | S | Phase 1, before 3.1 |
+| 2.8 | **Tenancy foundation** (CLAUDE.md §3) | Institutions, parents and corporate customers are in scope | `Organization` + `Membership` (many per user) + organisation roles. Split platform roles from organisation roles. Tenant context resolved and **verified on the server** (never trusted from the client). Tenant-scoped data access through one repository helper. Postgres RLS as a second layer. Cross-tenant isolation test suite. See RECOMMENDED_ARCHITECTURE.md §5a. | B2B sales possible; no cross-tenant leaks by construction | Phase 1 (session rework); before 2.1 completes | L | Phase 2, first |
 | 2.7 | **Background jobs** | Email, webhooks, recompute | Postgres-backed queue (`pg-boss`) or Vercel-friendly QStash. Start with email only. | Reliable async work | 2.1 | M | Phase 4 |
 
 ## 3. Security improvements
@@ -154,6 +156,8 @@ gantt
 | 9.3 | FE unit and component tests | Zero today | Vitest + React Testing Library + MSW: auth store, `api.ts`, `getVideoSrc`, CourseDetail enroll states, player progress | Catches UI regressions | — | M |
 | 9.4 | End-to-end tests | Core loop | Playwright: sign up → browse → enroll → watch → complete; instructor create → add lesson → publish. Run against preview deployments. | Release confidence | 8.2 | M |
 | 9.5 | Contract tests | FE/BE drift | Generated-client compile plus OpenAPI diff in CI | Drift caught at PR | 2.4 | S |
+| 9.7 | **Tenant isolation tests** | CLAUDE.md §3 and §8 | For every tenant-owned resource: a user of org A gets 404 on org B's data (read, update, delete, list, search, export). Tampered `X-Org-Id` is refused. Multi-membership users only see the active org. Run in CI on every PR. | Proof of isolation | 2.8 | M |
+| 9.8 | Migration and rollback tests | CLAUDE.md §8 | CI applies all migrations to an empty DB and to a copy of the previous release's schema. Each migration ships with a documented rollback (down script or expand/contract plan). | Safe schema changes | 8.2 | S |
 | 9.6 | Security tests | Continuous | OWASP ZAP baseline against preview; CodeQL; axe for accessibility | Evidence for audits | 8.2 | S |
 
 ## 10. New enterprise features
@@ -171,16 +175,21 @@ Sequenced by business value and prerequisites. Each one gets a short design doc 
 | 10.7 | **Notifications (in-app)** | Engagement | `Notification` model plus bell; events from services; preferences | 2.7 | M |
 | 10.8 | **Instructor analytics** | Retention of instructors | Enrollments over time, completion funnel, per-lesson drop-off; materialised daily rollups | 3.6 (events) | M |
 | 10.9 | **Reviews & ratings** | Social proof | Enrolled-only, one per user, moderation, aggregate on course | 10.1 | S |
-| 10.10 | **Organisations / cohorts** *(only if B2B)* | Institutional sales | `Organization`, `Membership(role)`, `organizationId` on Course/Enrollment; org admins; seat licences; optional Postgres RLS | Product decision | XL |
-| 10.11 | **SSO (OIDC/SAML)** *(only if B2B)* | Enterprise buyers | Via WorkOS / Auth0 / Keycloak, layered on the session model from 3.1 | 3.1, 10.10 | L |
-| 10.12 | **Parent/guardian view** *(only if minors are a target)* | Stub exists | Guardian linking with consent; DPDP / COPPA children's-data controls | Product + legal decision | L |
+| 10.10 | **Organisation administration** | Institutional and corporate sales | Built on 2.8: org settings and branding, invite and remove members, assign teachers, cohorts/classes, seat licences, org-scoped reports, bulk CSV enrollment | 2.8, 10.1 | L |
+| 10.11 | **SSO (OIDC/SAML) + SCIM** | Enterprise and institutional buyers | Via WorkOS / Auth0 / Keycloak, layered on the session model from 3.1; per-org IdP config; just-in-time membership | 3.1, 2.8 | L |
+| 10.12 | **Guardian (parent) accounts** | Parents are a stated customer group | `GuardianLink(guardian, learner, consentRecord)`; verified consent before processing a minor's data; guardian read-only view of progress; DPDP and COPPA children's-data controls (no behavioural tracking or targeted ads for minors) | 2.8, 3.8 | L |
 
 ---
 
-## Decisions needed from you
+## Decisions
 
-1. **Target market.** Is this B2C individual learners, or B2B institutions? This decides 10.10–10.12 and whether multi-tenancy work starts in Phase 2 or never.
-2. **Minors.** Are learners under 18 in scope? That adds consent and children's-data obligations.
-3. **Demo.** Should the public demo stay live alongside a real product? If yes, it gets its own database (1.8).
-4. **Payment provider and video provider.** Razorpay and Mux/Cloudflare Stream are suggested defaults.
-5. **Approval to start Phase 0.** Fixes would land in small, separately reviewable commits on the working branch, with tests.
+**Settled by CLAUDE.md (2026-11-28):**
+- **Target market:** both B2C and B2B (institutions and corporate training). Multi-tenancy is required and starts in Phase 2 (item 2.8).
+- **Minors:** in scope (parents are a customer group). Children's-data controls are part of the privacy baseline (3.8) and guardian accounts (10.12).
+
+**Still needed from you:**
+
+1. **Demo.** Should the public demo stay live alongside a real product? If yes, it gets its own database (1.8).
+2. **Payment provider and video provider.** Razorpay and Mux/Cloudflare Stream are suggested defaults.
+3. **Tenant routing.** Subdomain per organisation (`acme.example.com`) or an organisation switcher on one domain? Recommendation: a switcher first, with subdomains added later for white-labelling.
+4. **Approval to start Phase 0.** Fixes would land in small, separately reviewable commits on the working branch, with tests, following CLAUDE.md §10.

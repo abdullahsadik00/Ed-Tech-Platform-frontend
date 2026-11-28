@@ -1,6 +1,20 @@
-# Architecture Review
+# Architecture Audit
 
 Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
+
+## 0. Review areas at a glance
+
+| Area | Rating | Headline | Detail |
+|---|---|---|---|
+| Code organisation | 🟡 | Clear `routes/controllers/middlewares` split (BE) and `pages/hooks/components` split (FE). No service or domain layer. ~35% of non-primitive FE code is unreachable. | §2.4 ARC-01, §2.10 |
+| Module boundaries | 🔴 | No domain modules. Section routes live under the course router, and enrollment routes are split across `course.routes.ts` and `enrollment.routes.ts`. Any controller can touch any table. | §2.4, RECOMMENDED_ARCHITECTURE.md §3 |
+| Database design | 🟡 | Sound core relations and unique constraints. Dual lifecycle fields, legacy progress tables, missing FK indexes, ~21 speculative models, no delete policy, no tenant key. | §2.7, TECHNICAL_DEBT.md TD-02…06 |
+| API consistency | 🟡 | Uniform envelope and error shape. No versioning or OpenAPI. Raw Prisma rows returned. Toggle endpoint. 500s on bad params. | §2.4 ARC-02, §3 |
+| Dependency management | 🟡 | Lockfiles and `npm ci` ✅. 16 advisories, mismatched `@types`, duplicated Radix and router packages, no Dependabot. | TECHNICAL_DEBT.md TD-07, SECURITY_AUDIT.md SEC-10 |
+| Authentication & authorisation | 🔴 | Ownership checks ✅. Token in `localStorage`, no revocation, bans ignored, instructor self-signup, scattered role checks. | §2.4 ARC-03/04, SECURITY_AUDIT.md |
+| Tenant isolation readiness | 🔴 | **Not started.** See §5. | §5 |
+| Performance bottlenecks | 🟡 | Fine at current scale. Unbounded queries, non-indexed search, 430 KB main bundle, no caching. | §2.7, §2.9 |
+| Technical debt | 🟡 | Moderate and concentrated, so it's payable incrementally. | TECHNICAL_DEBT.md |
 
 ## 1. As-built architecture
 
@@ -68,7 +82,7 @@ flowchart LR
 - Two mock "My Course" implementations (`MyCourse.tsx` + four tabs, about 1.9k lines, unrouted) next to the real `Courses.tsx`.
 
 ### 2.6 Technical debt
-See `TECHNICAL_DEBT_REPORT.md`. Top items: TD-01 dead FE code (~2.3k lines), TD-02 dual status fields, TD-03 missing FK indexes, TD-07 dependency hygiene, TD-08 no service layer.
+See `TECHNICAL_DEBT.md`. Top items: TD-01 dead FE code (~2.3k lines), TD-02 dual status fields, TD-03 missing FK indexes, TD-07 dependency hygiene, TD-08 no service layer.
 
 ### 2.7 Scalability risks 📈
 | Risk | Where | When it bites | Mitigation |
@@ -131,3 +145,30 @@ Summarised here; full detail in `SECURITY_AUDIT.md`. The architectural roots are
 | Show field-level validation errors | None (already returned) |
 | Admin console | Admin endpoints + audit log |
 | Payments UI | Orders, Razorpay integration, webhooks |
+
+## 5. Tenant isolation readiness
+
+CLAUDE.md requires multi-tenancy with strict isolation. **Readiness today: 0 / 5.** Nothing exists to build on, but nothing actively blocks it either.
+
+| Requirement (CLAUDE.md §3) | Current state | Evidence | Gap |
+|---|---|---|---|
+| Tenant context validated on the backend | No tenant concept | No `Organization` or `tenantId` in `schema.prisma` | Org model, membership lookup middleware |
+| Tenant IDs from the client never trusted | N/A today. Note that the API already reads IDs straight from params, and authorises only by role/ownership. | `course.controller.ts:189`, etc. | Context must come from verified membership, not params or body |
+| Tenant ownership enforced in data access | Controllers call `prisma.*` directly | All controllers | A single tenant-scoped data-access path (Prisma extension) plus RLS |
+| No cross-tenant exposure | Global catalog by design; `getCourses` lists everything published | `course.controller.ts:122` | Marketplace vs. org-private visibility rules |
+| Multiple organisational memberships | One `role` per user | `schema.prisma:71` | `Membership` table; active-org switcher |
+| Platform vs. organisation permissions separated | One enum mixes them (`ADMIN` platform-wide, `INSTRUCTOR` marketplace) | `schema.prisma:630` | `platformRole` + `orgRole` |
+| Isolation tested explicitly | No tenant tests | `tests/*` | Cross-tenant test matrix in CI |
+
+**Assets that help:**
+- Ownership checks are already centralised per resource type, so they extend naturally to tenant checks.
+- The integration-test harness (real Postgres, truncate per file) is exactly what tenant-isolation tests need.
+- PostgreSQL supports RLS, and Prisma can set `SET LOCAL` per transaction.
+
+**Risks if tenancy is retro-fitted late:**
+- Every new module written without tenant context will need rework.
+- The tenancy foundation must therefore land **before** the service-layer extraction (roadmap item 2.8 ahead of 2.1).
+- Unique keys (`Course.slug`, `Tag.slug`) are global today and will need tenant-aware variants.
+- Today's public catalog semantics must be preserved as the "marketplace" (`organizationId = null`), so existing behaviour doesn't change.
+
+The target design is in `RECOMMENDED_ARCHITECTURE.md` §5a.

@@ -126,7 +126,7 @@ Priority: **Critical** (exploitable or data-loss now) · **High** (blocks produc
 | Frontend tests (unit, component, e2e) | None | Regressions ship (BUG-01/02/03 would have been caught) | **High** |
 | Privacy (export, deletion, consent, retention, policy pages) | None | GDPR / DPDP exposure | High (before real users) |
 | Accessibility programme | 0 `aria-label` outside UI primitives | Excludes users; procurement blocker | Medium |
-| Multi-tenancy (institutions) | None; landing copy mentions "your institution" | Required only if selling B2B | Decision needed |
+| Multi-tenancy (institutions, corporate training) | None. No organisation, membership or tenant column anywhere in the schema. | **Required** (CLAUDE.md §2–3). Blocks every B2B sale. | **High** |
 
 ### E. Broken or potentially problematic
 
@@ -160,4 +160,6 @@ Priority: **Critical** (exploitable or data-loss now) · **High** (blocks produc
 | Instructor analytics (enrollments, completion funnel, drop-off per lesson) | Instructor retention | Event table or analytics pipeline | Medium |
 | Course reviews & ratings (enrolled learners only) | Social proof; ranking | Moderation tooling | Medium |
 | Resume where I left off, notes with video timestamps | Engagement | `lastSubSectionId` on progress | Low |
-| Organisations / cohorts / SSO (SAML/OIDC) | B2B sales to institutions | **Product decision**, multi-tenancy design | Decision |
+| Organisations, memberships, cohorts, seat licences | Required for institutions and corporate customers | Tenancy foundation (docs/ENTERPRISE_ROADMAP.md item 2.8) | **High** |
+| Guardian (parent) accounts linked to learners, with consent | Parents are a stated customer group; minors' data is in scope | Tenancy foundation, consent records, privacy baseline | **High** |
+| SSO (SAML/OIDC) and SCIM provisioning | Enterprise and institutional buyers | Session rework (3.1), organisations | Medium |

@@ -42,7 +42,13 @@ The codebase is **small and readable**: about 1.3k lines of backend TypeScript a
 
 ## 3. Enterprise readiness
 
-**Overall: 1.8 / 5. "Solid MVP, not yet production-grade."** See `ENTERPRISE_READINESS_SCORECARD.md`.
+**Overall: 1.8 / 5 (unweighted mean of 10 dimensions). "Solid B2C MVP, not yet production-grade, and not yet multi-tenant."** See `docs/ENTERPRISE_READINESS.md` for the method and confidence levels.
+
+| Architecture | Security | Backend | Frontend | Database | UX | Testing | DevOps | Scalability | Product completeness |
+|---|---|---|---|---|---|---|---|---|---|
+| 2.0 | **1.0** | 2.5 | 2.0 | 2.0 | 2.0 | 2.0 | 1.5 | 2.0 | **1.0** |
+
+By persona: students ~40%, teachers ~35%, platform admins ~5%, **parents, institutions and corporate clients 0%** (`FEATURE_MATRIX.md` §4).
 
 Strongest areas: code clarity, backend input validation on writes, ownership-based authorization, and backend integration tests.
 Weakest areas: security operations, observability, DR, frontend testing, compliance evidence, and feature completeness outside the core loop.
@@ -55,9 +61,9 @@ Weakest areas: security operations, observability, DR, frontend testing, complia
 |---|---|---|
 | **0 — Stop the bleed** | ~1 week | Fix the XSS (backend URL allowlist, frontend protocol check, iframe sandbox, CSP). Gate lesson content behind enrollment or `isFree`. Enforce bans. Patch dependencies. Validate query params. Add logout and 401 handling. Fix ordering. |
 | **1 — Harden identity** | 2–3 weeks | Move to an httpOnly-cookie session with refresh rotation (same-site via a Vercel rewrite). Add an auth-specific rate limit backed by a shared store, failed-login audit, email verification, password reset, an instructor approval workflow, and seed only outside production. |
-| **2 — Foundations** | 4–6 weeks | Service layer, shared API contract (OpenAPI from Zod) with a generated client, `/api/v1`, structured logs plus Sentry, schema clean-up (indexes, single status field), course/lesson edit UI, real settings/profile API. |
+| **2 — Foundations** | 6–8 weeks | **Tenancy foundation** (organisations, memberships, platform vs. organisation permissions, enforced isolation with tests), service layer, shared API contract (OpenAPI from Zod) with a generated client, `/api/v1`, structured logs plus Sentry, schema clean-up (indexes, single status field), course/lesson edit UI, real settings/profile API. |
 | **3 — Quality & operations** | parallel, 4–6 weeks | Frontend unit and Playwright e2e tests, coverage gates, Dependabot, staging environment, backup/restore drill, runbooks. |
-| **4 — Enterprise features** | quarter+ | Payments (Razorpay, since prices are in INR), secure video delivery, assessments, certificates, notifications, admin console, analytics. Multi-tenancy and SSO only if B2B institutions are confirmed. |
+| **4 — Enterprise features** | quarter+ | Payments (Razorpay, since prices are in INR), secure video delivery, assessments, certificates, notifications, admin console, analytics, organisation admin and seat licences, guardian accounts with consent, SSO/SCIM. |
 
 **What I recommend not doing:** a rewrite, microservices, or a framework migration. A **modular monolith** on the current Express + Prisma + Postgres stack will comfortably serve several orders of magnitude more users than today. See `RECOMMENDED_ARCHITECTURE.md`.
 
@@ -65,13 +71,17 @@ Weakest areas: security operations, observability, DR, frontend testing, complia
 
 | Document | Purpose |
 |---|---|
-| `CURRENT_PLATFORM_AUDIT.md` | Phase 1 discovery plus the Phase 4 progress report (categories A–F) with file paths and priorities |
-| `ARCHITECTURE_REVIEW.md` | Phase 2 architecture assessment, with frontend↔backend integration and data consistency |
-| `SECURITY_AUDIT.md` | OWASP Top 10, OWASP API Top 10, ISO 27001 / SOC 2 / privacy gap analysis |
-| `FEATURE_COMPLETION_MATRIX.md` | Feature-by-feature status across DB, API, UI and tests |
-| `TECHNICAL_DEBT_REPORT.md` | Debt inventory with cost of delay |
-| `ENTERPRISE_READINESS_SCORECARD.md` | Scored assessment with evidence per dimension |
-| `ENTERPRISE_ROADMAP.md` | Prioritised roadmap in 10 tracks, with dependencies, complexity and sequence |
-| `RECOMMENDED_ARCHITECTURE.md` | Target architecture reached incrementally from today's code |
+| `/PROJECT_STATUS.md` (each repo) | Current status, open findings and next steps |
+| `docs/audit/TECH_STACK.md` | Discovered stack with evidence, plus the inspection-coverage inventory |
+| `docs/audit/FEATURE_MATRIX.md` | 66 features classified (verified / improve / partial / UI-only / BE-only / broken / none), workflow traces, persona completeness |
+| `docs/audit/ARCHITECTURE_AUDIT.md` | Architecture review, FE↔BE integration, tenant-isolation readiness |
+| `docs/audit/SECURITY_AUDIT.md` | Findings register; OWASP Top 10, OWASP API Top 10, ISO 27001 / SOC 2 / privacy gap analysis |
+| `docs/audit/TECHNICAL_DEBT.md` | Debt inventory with interest and principal |
+| `docs/ENTERPRISE_READINESS.md` | Ten scored dimensions with methodology and confidence |
+| `docs/ENTERPRISE_ROADMAP.md` | Prioritised roadmap in 10 tracks, with dependencies, complexity and sequence |
+| `docs/audit/CURRENT_PLATFORM_AUDIT.md` | Discovery notes and the A–F progress report with priorities |
+| `docs/audit/RECOMMENDED_ARCHITECTURE.md` | Target modular-monolith architecture, including the multi-tenancy design |
 
-> **Next step:** review and approve, or re-prioritise, Phase 0 in `ENTERPRISE_ROADMAP.md`. No implementation will start until you approve.
+> **Scope update (CLAUDE.md, 2026-11-28):** the product serves individual learners, institutions, teachers, parents and corporate training customers. So **multi-tenancy with strict isolation is required**, and **minors' data is in scope**. The roadmap and target architecture reflect this. The tenancy model is designed in Phase 2, *before* the service layer is extracted, so every module is tenant-aware from the start.
+
+> **Next step:** review and approve, or re-prioritise, Phase 0 in `docs/ENTERPRISE_ROADMAP.md`. No implementation will start until you approve.

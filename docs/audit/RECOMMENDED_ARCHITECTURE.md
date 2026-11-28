@@ -10,12 +10,12 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 | Microservices | **No.** Revisit only if a module has a different scaling or availability profile *and* a dedicated team (video transcoding is the likely first candidate, and it should be bought rather than built) | Distributed systems cost (ops, consistency, tracing) far exceeds benefit here |
 | Hosting | **Keep Vercel + Neon** for now. Add a same-site API route and managed Redis (Upstash). | Works, cheap, autoscaling. Containerise (Docker) only when you need long-running workers or a non-Vercel region. |
 | Frontend | **Keep the React + Vite SPA.** Add pre-rendering for public catalog pages only if SEO matters. | Rewrite cost is unjustified |
-| Auth | **Self-hosted sessions** (cookie + refresh rotation) now. Use an IdP broker (WorkOS/Auth0) only if SSO is needed for B2B. | Keeps control; low cost; meets the threat model |
+| Auth | **Self-hosted sessions** (cookie + refresh rotation) now. Add an IdP broker (WorkOS/Auth0) for per-organisation SSO in Phase 4. | Keeps control; low cost; meets the threat model |
 | Async work | **Postgres-backed job queue** (`pg-boss`), or QStash if staying fully serverless | No new datastore needed; transactional enqueue |
 | Media | **Buy**: video provider (Mux / Cloudflare Stream / Bunny) plus object storage (S3 or R2) with signed URLs | Protects paid content; avoids building a transcoding pipeline |
 | Payments | **Razorpay**, webhook-driven, idempotent | INR-first market; webhooks are the source of truth |
 | Contract | **Zod as the single source** → OpenAPI → generated FE client | Removes the drift already observed |
-| Multi-tenancy | **Deferred** until B2B is confirmed. Then use a shared DB with `organizationId` and optional Postgres RLS. | Don't pay for it before it's needed. The design below leaves room. |
+| Multi-tenancy | **Required.** Shared database, shared schema, `organizationId` on tenant-owned rows. Enforced in a tenant-scoped data-access layer, with Postgres RLS as a second layer. See §5a. | Cheapest model that still gives strict isolation; avoids per-tenant DB operations at this scale. Dedicated databases can be offered later to the largest customers if contracts require it. |
 
 ## 2. Target system view
 
@@ -169,9 +169,61 @@ sequenceDiagram
 | Deletion | Soft delete for courses (`archivedAt`). Hard delete plus anonymisation for user erasure requests. Explicit `onDelete` per relation. |
 | Audit | `AuditLog(id, actorId, action, entityType, entityId, before jsonb, after jsonb, ip, userAgent, createdAt)`. Append-only, with a retention policy. |
 | Money | `Decimal(10,2)` plus ISO currency. Orders and payments are immutable, and refunds are separate rows. |
-| Multi-tenancy (if adopted) | `Organization`, `Membership(userId, orgId, role)`, and `organizationId` on tenant-owned tables. A Prisma extension injects the tenant filter. Optionally add Postgres RLS as a second line of defence. |
+| Multi-tenancy | See §5a. `Organization`, `Membership(userId, orgId, role)`, and `organizationId` on tenant-owned tables. A Prisma extension injects the tenant filter. Postgres RLS is the second line of defence. |
 | Backups | Provider PITR (confirm retention ≥ 7 days), a nightly `pg_dump` to separate storage, and a quarterly restore drill. Target RPO ≤ 1h, RTO ≤ 4h. |
 | Environments | A Neon branch per preview deployment. A separate demo database, so the seed never touches prod. |
+
+## 5a. Multi-tenancy design
+
+**Tenancy model.** One platform, many organisations. B2C learners and marketplace instructors work in the **public marketplace**: courses with `organizationId = null`, visible in the public catalog. Institutions and corporate customers each get an **organisation** whose courses, cohorts, enrollments and reports are private to it. A user can belong to several organisations and also be a marketplace learner, all under one login.
+
+```mermaid
+erDiagram
+  User ||--o{ Membership : has
+  Organization ||--o{ Membership : has
+  Organization ||--o{ Course : owns
+  Organization ||--o{ Cohort : has
+  Cohort ||--o{ CohortMember : has
+  Course ||--o{ Enrollment : has
+  User ||--o{ Enrollment : has
+  User ||--o{ GuardianLink : "guardian of"
+  User ||--o{ GuardianLink : "learner in"
+  Membership { int userId int organizationId enum orgRole datetime revokedAt }
+  Organization { int id string slug enum type enum plan }
+  Course { int organizationId "null = public marketplace" }
+  Enrollment { int organizationId "null = B2C purchase" }
+  GuardianLink { int guardianId int learnerId datetime consentAt string consentMethod }
+```
+
+**Two permission layers (CLAUDE.md §3):**
+
+| Layer | Where stored | Roles | Examples |
+|---|---|---|---|
+| Platform | `User.platformRole` (replaces today's `User.role`) | `PLATFORM_ADMIN`, `SUPPORT`, `MODERATOR`, `USER` | Suspend any course, ban any user, view audit logs across tenants (itself audited) |
+| Organisation | `Membership.orgRole` | `ORG_OWNER`, `ORG_ADMIN`, `TEACHER`, `LEARNER`, `GUARDIAN` | Invite members, author org courses, view org reports, see a linked child's progress |
+
+Marketplace instructor status (today's `INSTRUCTOR` role) becomes a platform-level capability granted after approval (roadmap 3.4). `policy.ts` evaluates both layers: `can(ctx, 'course:update', course)`, where `ctx = { user, platformRole, org?, orgRole? }`.
+
+**Tenant context: resolved and verified on the server, never trusted from the client.**
+1. The client sends its active organisation as `X-Org-Id`, or later as a subdomain.
+2. Middleware loads the caller's `Membership` for that org (cached per request). If none is active, the request gets **404**, not 403, so organisation existence isn't revealed.
+3. The verified `{ orgId, orgRole }` goes into the request context. Services take tenant context as a required argument and never read `orgId` from bodies or params.
+4. If no org header is sent, the request runs in marketplace context, where only `organizationId = null` data is reachable.
+
+**Enforcement in depth:**
+1. **Data-access layer.** A Prisma client extension (`forTenant(ctx)`) adds `organizationId = ctx.orgId` to every query on tenant-owned models, and throws if a tenant-owned model is queried without a context. Lint rule: no direct `prisma.<tenantModel>` outside repositories.
+2. **Postgres RLS.** Policies on tenant-owned tables check `organization_id = current_setting('app.org_id')::int` (or `IS NULL` for marketplace rows). The value is set with `SET LOCAL` inside each request transaction, which works with Neon's transaction-mode pooler. The app connects as a non-owner role, so RLS applies.
+3. **Unique keys include the tenant** (e.g. `@@unique([organizationId, slug])`).
+4. **Caches, files and search are tenant-keyed.** Object-storage paths are `org/<id>/…`, and signed URLs are only issued after a policy check.
+5. **Tests.** A cross-tenant isolation suite (roadmap 9.7) runs on every PR.
+
+**Minors and guardians.** `GuardianLink` records who consented, when, and how. A minor's account in an organisation can be created by the org (school) under its own consent basis, or by a verified guardian. Minors get no behavioural profiling or marketing. Guardians can read progress, but not other learners' data.
+
+**Migration from today (non-breaking, expand/contract):**
+1. Add `Organization`, `Membership`, `GuardianLink`, and a nullable `organizationId` on `Course`, `Enrollment`, `CourseProgress` and other tenant-owned tables. Existing rows stay `null`, so they remain public marketplace data with unchanged behaviour.
+2. Add `platformRole` and backfill it from `role` (`ADMIN → PLATFORM_ADMIN`, the rest `USER`, plus a marketplace-instructor flag for current `INSTRUCTOR`s). Read both for one release, then drop `role`.
+3. Turn on the Prisma extension. Turn on RLS policies in report mode first (logging), then enforce.
+4. Ship org admin features (roadmap 10.10) on top.
 
 ## 6. Frontend structure (incremental target)
 
@@ -186,7 +238,8 @@ src/
 ```
 
 - **Auth state:** the server is authoritative. On load, `GET /auth/me` hydrates the user, and no token is stored client-side. A 401 from any query clears state and routes to `/login`.
-- **Route guards:** `ProtectedRoute allowedRoles=[…]` on `/teacher/*` and `/admin/*`.
+- **Route guards:** `ProtectedRoute allowedRoles=[…]` on `/teacher/*` and `/admin/*`. They are navigation aids only; the backend stays authoritative (CLAUDE.md §6).
+- **Organisation switcher:** the active org lives in the URL (`/o/:orgSlug/...`) and is sent as `X-Org-Id`. Query keys include the org ID, so switching org never shows cached data from another tenant.
 - **Media safety:** a single `toSafeEmbed(url, type)` helper that returns `null` for anything not on the allowlist. It is unit-tested.
 - **Performance:** `React.lazy` per feature, with `framer-motion` removed or lazy-loaded.
 - **Quality gates:** Vitest + RTL + MSW unit tests, Playwright e2e on preview deployments, and axe checks.

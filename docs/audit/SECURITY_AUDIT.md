@@ -31,6 +31,7 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 | SEC-14 | FE routes not role-guarded (UI only; API enforces) | Low | 2.0 | ✅ |
 | SEC-15 | FE `.gitignore` doesn't exclude `.env` | Low | — | ✅ |
 | SEC-19 | `JWT_SECRET` strength not validated; HS256 algorithm not pinned at verify | Low | — | 🔶 |
+| SEC-20 | No tenant isolation model. All users, courses and enrollments share one namespace. Any future org feature built without one would expose data across customers. | High (for B2B) | — | ✅ design gap |
 
 ### SEC-01: Stored XSS via lesson URL leads to session theft (Critical)
 - **Where.** BE `src/controllers/subsection.controller.ts:15` (`content: z.string().min(1)`). FE `src/pages/learn/CoursePlayer.tsx:23-50` (`getVideoSrc`, `<iframe src={src}>`).
@@ -111,11 +112,20 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 - No data export, account deletion, consent capture, privacy policy or terms.
 - The Settings UI shows forms for **bank account, payment cards, address, DOB and gender** with no backend (`pages/dashboard/components/*`). Wiring them naively would put PCI and sensitive PII in scope. Card data must **never** touch the platform; use the payment provider's hosted fields.
 - The `Profile` schema contains DOB, gender and phone. Collect only what a feature needs.
-- **Applicable regimes:** India **DPDP Act 2023** (INR pricing suggests an India-first market: notice, consent, purpose limitation, grievance officer, breach notification) and **GDPR** if you serve EU users. **COPPA / DPDP children's provisions** apply if minors are targeted. The FE has a parent-dashboard stub, so this needs a product decision.
+- **Applicable regimes:** India **DPDP Act 2023** (INR pricing suggests an India-first market: notice, consent, purpose limitation, grievance officer, breach notification) and **GDPR** if you serve EU users. **DPDP children's provisions (verifiable parental consent for under-18s; no tracking or targeted advertising) apply**, because parents and schools are stated customer groups. **COPPA** applies too if you serve US children under 13. Corporate customers will add contractual requirements (DPAs, data residency, SSO, audit logs).
 
 ### SEC-18: Account lifecycle (Medium)
 - No email verification (`isEmailVerified` unused), no password reset, no change-password, no MFA. Minimum password length is 6.
 - **Fix.** Minimum length 10, check against breached passwords (k-anonymity HIBP API). Hashed single-use reset and verify tokens with expiry; the current schema stores them as plaintext unique columns (`User.token`, `resetPasswordToken`, `emailVerificationToken`), so hash them when implementing. Optional TOTP MFA for instructors and admins. Consider bcrypt cost 12, or argon2id.
+
+### SEC-20: No tenant isolation model (High for B2B)
+- **Where.** BE `prisma/schema.prisma` has no organisation or tenant key. Controllers query globally.
+- **Why it matters now.** CLAUDE.md commits the product to institutions, parents and corporate customers. The first org-scoped feature built on the current data-access pattern would rely on hand-written `where` clauses in each controller. One missed clause means cross-tenant exposure of student and minors' data (OWASP API1 BOLA at tenant level).
+- **Fix.** Tenancy foundation (roadmap 2.8, RECOMMENDED_ARCHITECTURE.md §5a):
+  - Membership-verified tenant context.
+  - A tenant-scoped Prisma extension that refuses unscoped queries on tenant-owned models.
+  - Postgres RLS as a second layer.
+  - Cross-tenant tests in CI.
 
 ### SEC-14, SEC-15, SEC-19 (Low)
 - SEC-14: add `allowedRoles` to `/teacher/*`. The API is already authoritative.
