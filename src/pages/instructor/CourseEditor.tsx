@@ -27,17 +27,19 @@ import type { Section } from '@/types/course';
 
 interface AddSectionFormProps {
   courseId: number;
+  /** Position of the new section: after the existing ones (BUG-01). */
+  order: number;
   onDone: () => void;
 }
 
-function AddSectionForm({ courseId, onDone }: AddSectionFormProps) {
+function AddSectionForm({ courseId, order, onDone }: AddSectionFormProps) {
   const [title, setTitle] = useState('');
   const { mutate, isPending } = useCreateSection();
 
   function save() {
     if (!title.trim()) return;
     mutate(
-      { courseId, data: { title: title.trim(), order: 0, duration: 0 } },
+      { courseId, data: { title: title.trim(), order, duration: 0 } },
       {
         onSuccess: () => {
           toast.success('Section added');
@@ -416,6 +418,7 @@ export default function CourseEditor() {
           <div className="border border-gray-200 rounded-lg p-4 bg-white">
             <AddSectionForm
               courseId={courseId}
+              order={sections.length}
               onDone={() => setAddingSection(false)}
             />
           </div>

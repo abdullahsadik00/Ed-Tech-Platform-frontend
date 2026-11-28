@@ -6,6 +6,9 @@ import {
   ChevronRight,
   ChevronLeft,
   BookOpen,
+  ExternalLink,
+  FileText,
+  Lock,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -19,50 +22,68 @@ import {
 } from '@/hooks/queries/use-progress';
 import { useAuth } from '@/hooks/use-auth';
 import type { SubSection, Section } from '@/types/course';
+import { resolveLessonMedia } from '@/lib/media';
 
-function getVideoSrc(url: string): { type: 'iframe' | 'video'; src: string } {
-  if (url.includes('youtube.com') || url.includes('youtu.be')) {
-    let embedUrl = url;
-    if (url.includes('youtube.com/watch')) {
-      try {
-        const vid = new URL(url).searchParams.get('v');
-        if (vid) embedUrl = `https://www.youtube.com/embed/${vid}`;
-      } catch {
-        /* use as-is */
-      }
-    } else if (url.includes('youtu.be/')) {
-      const vid = url.split('youtu.be/')[1]?.split('?')[0];
-      if (vid) embedUrl = `https://www.youtube.com/embed/${vid}`;
-    }
-    return { type: 'iframe', src: embedUrl };
-  }
-  return { type: 'video', src: url };
+interface LessonMediaViewProps {
+  lesson: SubSection;
 }
 
-interface VideoPlayerProps {
-  url: string;
-}
+// Renders a lesson from a URL vetted by resolveLessonMedia (SEC-01). The raw API
+// string is never placed in src/href directly.
+function LessonMediaView({ lesson }: LessonMediaViewProps) {
+  const media = resolveLessonMedia(lesson.content, lesson.type);
+  const frame = 'w-full aspect-video rounded-lg bg-black';
 
-function VideoPlayer({ url }: VideoPlayerProps) {
-  const { type, src } = getVideoSrc(url);
-  if (type === 'iframe') {
-    return (
-      <iframe
-        src={src}
-        className="w-full aspect-video rounded-lg bg-black"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        title="Video player"
-      />
-    );
+  switch (media.kind) {
+    case 'youtube':
+      return (
+        <iframe
+          src={media.embedUrl}
+          className={frame}
+          // Fixed third-party origin, so allow-same-origin is safe here; it lets
+          // the YouTube player use its own storage.
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          title={lesson.title}
+        />
+      );
+    case 'video':
+      return <video src={media.src} controls className={frame} />;
+    case 'audio':
+      return (
+        <div className="rounded-lg bg-gray-900 p-6">
+          <audio src={media.src} controls className="w-full" aria-label={lesson.title} />
+        </div>
+      );
+    case 'link':
+      return (
+        <div className="rounded-lg bg-gray-900 p-8 text-center">
+          <FileText className="h-10 w-10 mx-auto mb-3 text-gray-400" aria-hidden="true" />
+          <p className="text-sm text-gray-300 mb-4">This lesson is a document.</p>
+          <Button asChild size="sm">
+            <a href={media.href} target="_blank" rel="noopener noreferrer">
+              Open document
+              <ExternalLink className="h-4 w-4 ml-1.5" aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
+      );
+    case 'locked':
+      return (
+        <div className="rounded-lg bg-gray-900 p-8 text-center text-sm text-gray-300">
+          <Lock className="h-8 w-8 mx-auto mb-3 text-gray-500" aria-hidden="true" />
+          This lesson is available to enrolled learners.
+        </div>
+      );
+    case 'invalid':
+      return (
+        <div role="alert" className="rounded-lg bg-gray-900 p-8 text-center text-sm text-gray-300">
+          This lesson&apos;s media link is missing or not supported. Please let the instructor know.
+        </div>
+      );
   }
-  return (
-    <video
-      src={src}
-      controls
-      className="w-full aspect-video rounded-lg bg-black"
-    />
-  );
 }
 
 export default function CoursePlayer() {
@@ -249,7 +270,7 @@ export default function CoursePlayer() {
       <div className="flex-1 overflow-y-auto">
         {activeSubSection ? (
           <div className="max-w-4xl mx-auto p-6">
-            <VideoPlayer url={activeSubSection.content} />
+            <LessonMediaView lesson={activeSubSection} />
 
             <div className="mt-6 flex items-start justify-between gap-4">
               <div>
