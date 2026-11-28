@@ -101,3 +101,18 @@ The same method and caps as §1 apply. Only dimensions with new evidence changed
 | **Overall (10 dims)** | **1.8** | **2.1** | | |
 
 **Confidence: High** for code and test evidence. These scores apply in production only once the branch is merged and deployed.
+
+## 6. Re-assessment after Phase 1 (2026-11-28, branch not yet merged)
+
+| Dimension | After P0 | After P1 | Evidence | Remaining cap / gap |
+|---|---|---|---|---|
+| Architecture | 2.0 | **2.5** | Services introduced (session, account, password, instructor applications); config module; replaceable mailer; same-origin API | No tenancy; most course logic still in controllers; no versioning |
+| Security | 2.0 | **2.0 (capped)** | All audit Highs closed except SEC-20. Cookie sessions with rotation and replay detection, CSRF check, shared-store throttling, account recovery, instructor approval, CSP. 0 advisories. | **SEC-20 (High) caps at 2**; evidence otherwise ≈ 3 |
+| Backend | 2.5 | **3.0** | 125 integration tests; transactional multi-step writes in new code; consistent 4xx semantics | No structured logging or audit log; no OpenAPI |
+| Frontend | 2.5 | **2.5** | Cookie client with silent refresh; recovery, apply and admin pages; role guards; 47 unit tests | 5 of 6 Settings tabs still UI-only; 506 KB main chunk |
+| UX | 2.0 | **2.5** | Logout, recovery, verification banner, role-correct landing, toasts off the menu | No course editing; many "coming soon" items |
+| Product completeness | 1.0 | **1.5** | Admin persona ~5% → ~20%; students ~40% → ~50% | B2B personas 0% |
+| Testing, DevOps, Database, Scalability | 2.5 / 2.0 / 2.0 / 2.0 | unchanged | New tables indexed; shared limiter; CI gates unchanged | No committed e2e, staging, observability or tenant tests |
+| **Overall (10 dims)** | **2.1** | **2.3** | | |
+
+**Confidence: High** for code and tests; **Medium** for production behaviour behind the Vercel rewrite (client IP hop count, cookie behaviour on the real domains). Verify after deploy (rollout checklist, step 6).

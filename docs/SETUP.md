@@ -61,10 +61,11 @@ cd Ed-Tech-Platform-frontend
 npm install
 ```
 
-Create `.env` in the frontend root (optional — defaults to localhost:3000):
+The dev server proxies `/api` to `http://localhost:3000` (session cookies need same-origin
+requests). To use another backend, create `.env` in the frontend root:
 
 ```env
-VITE_API_URL="http://localhost:3000"
+VITE_DEV_API_TARGET="http://localhost:3000"
 ```
 
 Start the dev server:
@@ -116,19 +117,20 @@ npm run type-check   # tsc --noEmit
 
 ## Creating Test Data
 
-Sign up an instructor account directly via the API:
+The quickest way is `npm run db:seed` in the backend: it creates a demo student and a demo
+instructor with three courses.
 
-```bash
-curl -X POST http://localhost:3000/api/auth/signup \
-  -H "Content-Type: application/json" \
-  -d '{
-    "firstName": "Ravi",
-    "lastName": "Kumar",
-    "email": "ravi@example.com",
-    "password": "password123",
-    "role": "INSTRUCTOR"
-  }'
-```
+Accounts always start as students; teaching needs an approved application. To get your own
+instructor locally:
+
+1. Sign up in the app, choosing **Teach too** (or apply later under *Teach on EdTech*).
+2. Make an admin: `npm run admin:grant -- you@example.com` (backend repo).
+3. Sign in as the admin and approve the application at `/admin`.
+
+Passwords need 10+ characters and must not appear in known breaches. In development,
+verification and password-reset emails are printed to the backend console.
+
+Sign up a student account via the API:
 
 Sign up a student account:
 
@@ -139,7 +141,7 @@ curl -X POST http://localhost:3000/api/auth/signup \
     "firstName": "Aanya",
     "lastName": "Sharma",
     "email": "aanya@example.com",
-    "password": "password123",
+    "password": "a-long-unique-passphrase",
     "role": "STUDENT"
   }'
 ```

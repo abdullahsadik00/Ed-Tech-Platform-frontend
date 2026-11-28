@@ -79,6 +79,28 @@ gantt
 - **react-router v7 upgrade** (clears the last 2 moderate advisories).
 - **Found during e2e:** login honours a remembered `from` path even when it belongs to another role (a student lands on `/teacher`; API still enforces, SEC-14). Toasts in the top-right overlap the new account menu for a few seconds.
 
+### Phase 1 status: implemented 2026-11-28 (branch `claude/modest-galileo-v95hgu`, awaiting review)
+
+| Item | Status | Commits (BE / FE) | Evidence |
+|---|---|---|---|
+| 2.6 Same-site API routing | ✅ | FE `780e9af` | `vercel.json` `/api` rewrite; Vite dev/preview proxy |
+| 3.1 Cookie sessions + refresh rotation | ✅ | BE `bc951cf` / FE `655957a` | 21 session tests; e2e: silent refresh, logout revocation, no JS-readable token |
+| 3.2 Auth rate limits (shared store) + failed-login audit | ✅ | BE `8fc499b` | 8 tests (per account, per IP, signup, refresh, audit rows) |
+| 3.3 Reset / verify / change password | ✅ (needs `RESEND_API_KEY` in prod) | BE `5f8d9b5` / FE `655957a`, `4057165` | 16 tests; e2e verify, reset and change flows |
+| 3.4 Instructor approval + admin-only featuring | ✅ | BE `561f053`, `6403852` / FE `655957a` | 16 tests; e2e apply → admin approve → instructor |
+| 3.5 SPA security headers + CSP | ✅ | FE `780e9af` | e2e with the exact headers: 0 CSP violations |
+| 3.7 Enumeration, token transport, JWT hardening | ✅ | BE `bc951cf`, `8fc499b` | tests for body/raw tokens, `alg: none`, secret length |
+| react-router v7 | ✅ | FE `655957a` | FE audit: 0 advisories |
+| SEC-14 role-aware redirects and guards | ✅ | FE `655957a` | 10 unit tests; e2e |
+
+**Rollout:** see the checklist in `PROJECT_STATUS.md` (env vars, deploy order, `LEGACY_BEARER_TOKEN` window, first admin).
+
+**Deliberately left for later:**
+- **Signup enumeration** ("Email already registered") is kept for UX and mitigated by the signup rate limit.
+- **Email verification isn't required** to apply as an instructor; admins see the verified flag when reviewing.
+- **Admin review audit trail** is limited to reviewer and time on the application. A full audit log is 3.6 (Phase 2).
+- **Bundle size** is 506 KB and needs code splitting (5.3).
+
 ## 2. Architecture improvements
 
 | # | Item | Why | What changes | Benefit | Depends on | Cx | Seq |

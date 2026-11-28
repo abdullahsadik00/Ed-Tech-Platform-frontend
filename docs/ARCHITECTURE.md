@@ -202,17 +202,22 @@ NODE_ENV="development"               # optional
 ### Frontend (`Ed-Tech-Platform-frontend/.env`)
 
 ```env
-VITE_API_URL="http://localhost:3000"   # optional, defaults to localhost:3000
+VITE_DEV_API_TARGET="http://localhost:3000"   # optional: where the dev/preview server proxies /api
 ```
 
 ---
 
 ## Security Notes
 
-- JWT secret is **never hardcoded** — always read from `process.env.JWT_SECRET`
-- Startup fails immediately (`process.exit(1)`) if `JWT_SECRET` or `DATABASE_URL` are missing
-- CORS restricts origin to `CLIENT_URL` env var (not `*`)
-- Rate limiter: 200 requests per 15 minutes per IP
-- Helmet adds standard security headers
-- Input validated with Zod before any database write
-- No raw SQL — all queries go through Prisma's typed query builder
+Current controls (see `docs/audit/SECURITY_AUDIT.md` for findings and status):
+
+- **Sessions:** httpOnly cookies (15-min access, 30-day rotating refresh with reuse detection), checked against a server-side `Session` table on every request. No token is readable by JavaScript.
+- **CSRF:** SameSite cookies plus an `Origin` / `Sec-Fetch-Site` check on state-changing requests.
+- **Secrets:** startup fails if `JWT_SECRET` (min 32 chars) or `DATABASE_URL` is missing. HS256 is pinned.
+- **Rate limits:** global 200 req / 15 min per IP, plus Postgres-backed limits on login (per account and per IP), signup, refresh and email-sending endpoints.
+- **Accounts:** bcrypt cost 12; 10+ character passwords with a breach check; password reset and email verification with hashed single-use tokens; bans enforced on every request.
+- **Roles:** accounts start as students; instructors are approved by admins; featuring is admin-only.
+- **Input:** Zod validation of bodies, ids and query strings; https-only media URLs.
+- **Content:** lesson media is only returned to entitled users.
+- **Headers:** Helmet on the API; CSP, HSTS and frame/referrer policies on the SPA (`vercel.json`).
+- **SQL:** Prisma for all application queries; one parameterised `$queryRaw` in the rate-limit store.

@@ -29,7 +29,7 @@ Demo data is reset on every backend deploy.
 
 ## Deployment
 
-Hosted on Vercel and auto-deployed from `main`. `VITE_API_URL` points at the production API (https://ed-tech-platform-backend-ten.vercel.app).
+Hosted on Vercel and auto-deployed from `main`. `vercel.json` rewrites `/api/*` to the production API (https://ed-tech-platform-backend-ten.vercel.app), so the app calls the API same-origin and the httpOnly session cookies are first-party. It also sets the security headers, including the Content-Security-Policy.
 
 ## Features (v1)
 
@@ -61,12 +61,15 @@ npm install
 npm run dev      # Vite dev server at http://localhost:5173
 ```
 
-By default the app calls the API at `http://localhost:3000`. To point it
-elsewhere, create a `.env`:
+The app calls the API same-origin at `/api`; the Vite dev and preview servers proxy
+that to `http://localhost:3000`. To proxy somewhere else:
 
 ```env
-VITE_API_URL="http://localhost:3000"
+VITE_DEV_API_TARGET="http://localhost:3000"
 ```
+
+The backend's `CLIENT_URL` must include the origin the app runs on
+(e.g. `http://localhost:5173`), or state-changing requests are rejected by its CSRF check.
 
 ### Other scripts
 

@@ -1,84 +1,84 @@
 # Project Status
 
-**Last updated:** 2026-11-28 (after Phase 0) · **Branch:** `claude/modest-galileo-v95hgu` in both repos, **not yet merged or deployed**
-**Stage:** B2C learning-loop MVP, deployed as a public demo (Vercel + Neon). **Not production-ready; not multi-tenant.**
+**Last updated:** 2026-11-28 (after Phase 1) · **Branch:** `claude/modest-galileo-v95hgu` in both repos, **not yet merged or deployed**
+**Stage:** B2C learning-loop MVP with production-grade identity. **Not multi-tenant yet.**
 **Standards:** `CLAUDE.md` (both repos). **Full assessment:** `docs/audit/`, `docs/ENTERPRISE_READINESS.md`, `docs/ENTERPRISE_ROADMAP.md`.
 
-## Readiness scores (0–5, evidence-based)
+## Readiness scores (0–5, evidence-based; method in `docs/ENTERPRISE_READINESS.md`)
 
-| | Architecture | Security | Backend | Frontend | Database | UX | Testing | DevOps | Scalability | Product | **Overall** |
+| | Arch | Security | Backend | Frontend | DB | UX | Testing | DevOps | Scale | Product | **Overall** |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Audit baseline | 2.0 | 1.0 | 2.5 | 2.0 | 2.0 | 2.0 | 2.0 | 1.5 | 2.0 | 1.0 | **1.8** |
-| After Phase 0 (branch) | 2.0 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 2.5 | 2.0 | 2.0 | 1.0 | **2.1** |
+| After Phase 0 | 2.0 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 2.5 | 2.0 | 2.0 | 1.0 | **2.1** |
+| After Phase 1 (branch) | 2.5 | 2.0* | 3.0 | 2.5 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 1.5 | **2.3** |
 
-Why each changed:
-- **Security (1 → 2):** the verified Critical (SEC-01) is fixed. High items remain open (SEC-03, SEC-05, SEC-07, SEC-20), which caps it at 2.
-- **Frontend (2 → 2.5):** safe player, logout and session handling, first tests.
-- **Testing (2 → 2.5):** 64 BE and 45 FE tests; no committed e2e suite yet.
-- **DevOps (1.5 → 2):** seed no longer destructive by default; audit gates at `high`; FE tests in CI.
+\*Security is held at 2 by the scoring cap: one High remains open, SEC-20 (no tenant isolation model). Every other High from the audit is now closed. On evidence alone Security would be about 3; it reaches that once the tenancy foundation (roadmap 2.8) lands.
 
-These scores apply once the branch is merged and deployed.
+## Phase 1 (identity hardening): done on branch
 
-## Phase 0: done on branch (needs review)
-
-| Fix | Result |
+| Item | Result |
 |---|---|
-| SEC-01 stored XSS | BE accepts https media URLs only. FE rebuilds embed URLs and sandboxes the iframe. **Original exploit no longer runs** (re-tested in a browser). |
-| SEC-02 premium content exposure | Lesson content withheld unless enrolled, owner/admin, or the lesson is free |
-| SEC-04 bans not enforced | Login 403; existing tokens rejected |
-| SEC-10 vulnerable deps | BE 8 → 0 advisories. FE 8 → 2 moderate (react-router v7 needed). CI gates at `high`. |
-| SEC-12 destructive seed on deploy | Runs on Vercel only when `DEMO_MODE=true` |
-| BUG-01 curriculum order | Sorted by `order`, then creation order; editor appends |
-| BUG-02 document lessons | Rendered by type (video / audio / document link) |
-| BUG-03/04 logout and expired sessions | Account menu with Log out; expired or rejected sessions return to login |
-| BUG-07/08 bad input → 500 | 400 / 409 / 413 as appropriate; page size ≤ 50 |
-| Enroll → player bounce (pre-existing, found in e2e) | Fixed |
+| SEC-03 sessions | httpOnly cookies: 15-min access, 30-day rotating refresh with replay detection. Server-side `Session` table checked on every request. `/auth/me`, `/refresh`, `/logout`, `/logout-all`. The SPA never sees a token, and the old token is wiped from browsers. |
+| SEC-06/19 token handling | Cookie only (Bearer only in the opt-in rollout mode). HS256 pinned. `JWT_SECRET` ≥ 32 chars enforced at boot. CSRF `Origin` check. |
+| SEC-07/08 throttling | Postgres-backed limits shared across instances: login per account and per IP, signup, refresh, email endpoints. Failed logins audited. Timing-safe unknown-email path. |
+| SEC-18 account lifecycle | Forgot/reset password, change password (Settings tab now real), email verification with banner. 10+ char policy plus breach check. bcrypt 12 with upgrade on login. |
+| SEC-05 instructors | Signup always creates a student. Apply-to-teach flow, admin review queue at `/admin`, `npm run admin:grant`. Featuring is admin-only. |
+| SEC-11 headers | `vercel.json` migrated; CSP, HSTS, frame/referrer/permissions policies; `/api` rewrite makes the API same-origin |
+| SEC-14 navigation | Role guards on `/student`, `/teacher`, `/admin`; post-login redirect stays in the user's area |
+| SEC-10 deps | react-router 7.18; **0 advisories in both repos** |
+| UX | Toasts moved off the account menu |
 
 **Tests executed 2026-11-28 (clean `npm ci`):**
-- BE: `tsc` ✅, `npm audit --audit-level=high` ✅, **64/64** integration tests ✅ (real Postgres 16).
-- FE: lint ✅ (0 errors, 9 pre-existing warnings), **45/45** unit tests ✅, build ✅, audit gate ✅.
-- Browser e2e against a local stack: **15/15** ✅.
+- **BE:** `tsc` ✅ · audit gate ✅ · **125/125** integration tests ✅ (22 at audit → 64 after Phase 0 → 125).
+- **FE:** lint ✅ (0 errors, 8 warnings) · **47/47** unit tests ✅ · build ✅ · audit 0 ✅.
+- **Browser e2e** through a production-like server applying `vercel.json`'s headers and rewrite: **18/18** ✅, with zero CSP violations. Covered: signup and apply, verify email, silent refresh, change password, logout revocation, admin approval, reset password, player under CSP, role redirects. Not committed yet (roadmap 9.4).
 
-## Actions needed from you
-1. **Review and merge** the Phase 0 commits on `claude/modest-galileo-v95hgu` (backend and frontend).
-2. **Before deploying the backend:** if the public demo should keep resetting its demo data on deploy, set `DEMO_MODE=true` on that Vercel project. Never set it on a database with real users.
-3. **Deploy the backend first, then the frontend soon after.** The current live frontend works against the new backend: it requests 12 courses per page (under the 50 cap), and enrolled students still receive content. One edge case: a student whose enrollment status isn't `ACTIVE`/`COMPLETED` gets `content: null`, which the old player doesn't handle. No code path creates such enrollments today.
-4. **Optional:** run `npm run report:unsafe-media` against production (read-only) and decide whether to clean up any flagged rows.
+## ⚠️ Rollout checklist (deploy order matters)
+
+This release changes how login works. Do these in order:
+
+1. **Backend env vars** (Vercel backend project):
+   - `JWT_SECRET`: **must be ≥ 32 characters** or the API won't start. Rotating it signs everyone out once.
+   - `CLIENT_URL`: must include the frontend origin (used by CORS and the CSRF check).
+   - `APP_URL`: the frontend URL, used in email links.
+   - `RESEND_API_KEY` and `EMAIL_FROM`: without them, reset and verification emails return 503. Signup still works.
+   - `LEGACY_BEARER_TOKEN=true`: **temporarily**, so the currently deployed frontend keeps working.
+   - `DEMO_MODE=true`: only on the demo project, as before.
+2. **Deploy the backend.** Four additive migrations run: `Session`, `RateLimitBucket`, `InstructorApplication`, and one nullable column.
+3. **Deploy the frontend.** `vercel.json` now rewrites `/api` to the backend; confirm login works.
+4. **Remove `LEGACY_BEARER_TOKEN`** from the backend and redeploy it.
+5. **Create the first admin:** `npm run admin:grant -- you@example.com` against the production DB.
+6. **Check client IPs.** The `/api` rewrite adds a proxy hop. After deploy, confirm `LoginHistory.ipAddress` shows real client IPs. If it shows Vercel addresses, set `TRUST_PROXY=2`.
 
 ## Open Critical / High issues
 
 | ID | Issue | Severity |
 |---|---|---|
-| SEC-03 | JWT in `localStorage`; no refresh, revocation or server logout | High |
-| SEC-05 | Anyone can self-register as instructor and self-feature courses | High |
-| SEC-07 | In-memory global rate limit only; no auth throttling; failed logins not recorded | High |
-| SEC-11 | No CSP / security headers on the SPA (needs `vercel.json` migration) | Medium → do in Phase 1 |
 | SEC-20 | No tenant isolation model; B2B scope requires one | High |
-| BUG-09 | Settings (profile, address, password, payment, bank, notifications) is UI-only | High |
+| BUG-09 | Settings: profile, address, payment, bank and notifications tabs are still UI-only (password tab now works) | High |
 | BUG-11 | No edit UI for course, section or lesson (API exists) | High |
+| SEC-13 | No audit log of admin/instructor actions (application reviews record reviewer and time only) | Medium |
+| SEC-17 | Privacy baseline (retention, export/delete, consent; minors in scope) | Medium → High before real users |
 | BUG-05/06 | Stale progress %; unpublishing locks enrolled learners out | Medium |
+| Demo | Visitors share the demo accounts and can change their passwords (resets on the next deploy with `DEMO_MODE`) | Low (demo only) |
+| Bundle | Main JS chunk 506 KB; needs route-level code splitting (5.3) | Medium |
 
 ## Product coverage by persona
-Students ~40% · Teachers ~35% · Platform admins ~5% · Parents 0% · Institutions 0% · Corporate clients 0%
+Students ~50% · Teachers ~35% · Platform admins ~20% · Parents 0% · Institutions 0% · Corporate clients 0%
 
 ## Next (needs approval)
-**Phase 1, identity hardening (2–3 weeks):**
-- same-site API routing and httpOnly cookie sessions with refresh rotation (SEC-03)
-- auth rate limiting with a shared store, plus failed-login auditing (SEC-07)
-- password reset and email verification
-- instructor approval workflow and admin-only `featured` (SEC-05)
-- `vercel.json` migration plus CSP (SEC-11)
-- react-router v7
-- role-aware post-login redirect (SEC-14)
-
-Then **Phase 2**: tenancy foundation first.
+**Phase 2, foundations:**
+1. **Tenancy foundation first (2.8):** organisations, memberships, platform vs. org roles, tenant-scoped data access plus RLS, isolation tests.
+2. Then: service layer for the remaining modules, OpenAPI + generated client, `/api/v1`, structured logging + Sentry, audit log, schema clean-up, course-editing UI, code splitting.
 
 ## Open decisions
 - Payment provider (default: Razorpay) and video provider (default: Mux or Cloudflare Stream).
 - Tenant routing: organisation switcher (recommended first) or subdomains.
+- Email provider: Resend is wired in. Another provider needs one small adapter in `src/lib/mailer.ts`.
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-11-28 | Phase 1 implemented on branch (BE 6 commits, FE 3 + docs). Tests: BE 64 → 125, FE 45 → 47; e2e 18/18 via prod-like headers and rewrite. | Claude Code |
 | 2026-11-28 | Phase 0 implemented on branch: 9 roadmap items plus 1 pre-existing enroll bug. Tests: BE 22 → 64, FE 0 → 45, e2e 15/15. | Claude Code |
 | 2026-11-28 | Read-only enterprise assessment; audit docs, roadmap and readiness scores added; CLAUDE.md adopted. No application code changed. | Claude Code |
