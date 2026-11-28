@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-28 (after Phase 1) · **Branch:** `claude/modest-galileo-v95hgu` in both repos, **not yet merged or deployed**
+**Last updated:** 2026-11-28 (after Phase 1) · **Branch:** `feature/enterprise-hardening` in both repos, **not yet merged or deployed**
 **Stage:** B2C learning-loop MVP with production-grade identity. **Not multi-tenant yet.**
 **Standards:** `CLAUDE.md` (both repos). **Full assessment:** `docs/audit/`, `docs/ENTERPRISE_READINESS.md`, `docs/ENTERPRISE_ROADMAP.md`.
 
