@@ -30,19 +30,21 @@ const schema = z.object({
   description: z.string().min(10, 'Description must be at least 10 characters'),
   shortDescription: z.string().optional(),
   thumbnail: z.string().url('Must be a valid image URL'),
-  price: z.coerce.number().min(0, 'Price must be 0 or more'),
+  price: z.coerce.number<string | number>().min(0, 'Price must be 0 or more'),
   level: z.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT']),
   language: z.string().min(1, 'Language is required'),
-  duration: z.coerce.number().min(1, 'Duration must be at least 1 minute'),
+  duration: z.coerce.number<string | number>().min(1, 'Duration must be at least 1 minute'),
 });
 
-type FormValues = z.infer<typeof schema>;
+// Coerced fields (price, duration) are `unknown` on input and numbers after parsing.
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 export default function CreateCourse() {
   const navigate = useNavigate();
   const { mutate: createCourse, isPending } = useCreateCourse();
 
-  const form = useForm<FormValues>({
+  const form = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: '',
