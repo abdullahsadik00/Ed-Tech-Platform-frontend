@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { ApiResponse, Enrollment } from '@/types/course';
+import { courseKeys } from './use-courses';
 
 export const enrollmentKeys = {
   mine: () => ['enrollments', 'mine'] as const,
@@ -31,9 +32,21 @@ export function useEnroll() {
   return useMutation({
     mutationFn: (courseId: number) =>
       api.post<ApiResponse<Enrollment>>(`/api/courses/${courseId}/enroll`, {}),
-    onSuccess: (_data, courseId) => {
-      queryClient.invalidateQueries({ queryKey: enrollmentKeys.mine() });
-      queryClient.invalidateQueries({ queryKey: enrollmentKeys.check(courseId) });
+    // Awaited before the caller's onSuccess runs, so navigating to the player
+    // straight after enrolling sees fresh data:
+    // - the enrollment check is set to enrolled immediately; previously the player
+    //   read the cached "not enrolled" answer and bounced back to the course page
+    // - the course detail is refetched, because lesson content is only returned
+    //   to enrolled users (SEC-02)
+    onSuccess: async (response, courseId) => {
+      queryClient.setQueryData(enrollmentKeys.check(courseId), {
+        success: true,
+        data: { enrolled: true, enrollment: response.data },
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: enrollmentKeys.mine() }),
+        queryClient.invalidateQueries({ queryKey: courseKeys.detail(courseId) }),
+      ]);
     },
   });
 }
