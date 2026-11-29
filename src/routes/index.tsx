@@ -7,6 +7,7 @@ import SignupPage from '@/pages/auth/Signup';
 import ForgotPasswordPage from '@/pages/auth/ForgotPassword';
 import ResetPasswordPage from '@/pages/auth/ResetPassword';
 import VerifyEmailPage from '@/pages/auth/VerifyEmail';
+import AcceptInvitePage from '@/pages/invite/AcceptInvite';
 import Unauthorized from '@/pages/Unauthorized';
 import CourseListing from '@/pages/courses/CourseListing';
 import CourseDetail from '@/pages/courses/CourseDetail';
@@ -35,6 +36,7 @@ export const routes = createRoutesFromElements(
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="/reset-password" element={<ResetPasswordPage />} />
     <Route path="/verify-email" element={<VerifyEmailPage />} />
+    <Route path="/invite" element={<AcceptInvitePage />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
     <Route path="/courses" element={<CourseListing />} />
     <Route path="/courses/:id" element={<CourseDetail />} />

@@ -14,6 +14,7 @@ describe('postLoginPath (SEC-14)', () => {
     expect(postLoginPath('teacher', '/teacher/courses/4/edit')).toBe('/teacher/courses/4/edit');
     expect(postLoginPath('student', '/learn/12')).toBe('/learn/12');
     expect(postLoginPath('teacher', '/courses/3')).toBe('/courses/3');
+    expect(postLoginPath('student', '/invite')).toBe('/invite');
   });
 
   it('does not send a student into the teacher or admin area', () => {

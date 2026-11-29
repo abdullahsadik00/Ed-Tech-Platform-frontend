@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
 
 const SignupPage = () => {
   const { signUp } = useAuth();
   const navigate = useNavigate();
+  // Arriving from an invitation: pre-fill the invited email and go back to accept it.
+  const invited = useLocation().state as { from?: string; email?: string } | null;
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(invited?.email ?? '');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'STUDENT' | 'INSTRUCTOR'>('STUDENT');
   const [error, setError] = useState('');
@@ -23,7 +25,7 @@ const SignupPage = () => {
     if (result.ok) {
       // Teaching needs admin approval (SEC-05): applicants start as students and can
       // follow their application on the "Teach on EdTech" page.
-      navigate(result.applicationPending ? '/student/teach' : '/student', { replace: true });
+      navigate(invited?.from === '/invite' ? '/invite' : result.applicationPending ? '/student/teach' : '/student', { replace: true });
     } else {
       setError(result.error || 'Sign up failed');
     }
