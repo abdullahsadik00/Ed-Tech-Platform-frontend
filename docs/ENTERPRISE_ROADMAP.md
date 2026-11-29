@@ -101,6 +101,24 @@ gantt
 - **Admin review audit trail** is limited to reviewer and time on the application. A full audit log is 3.6 (Phase 2).
 - **Bundle size** is 506 KB and needs code splitting (5.3).
 
+### Phase 2 status: item 2.8 tenancy foundation implemented 2026-11-29 (branch `feature/multi-tenancy`, awaiting review)
+
+| Part | Status | Evidence |
+|---|---|---|
+| Organization + Membership, org roles separate from platform roles | ✅ | BE `9c49708` (additive migration; `RESTRICT` so deleting an org can never publish its courses) |
+| Tenant context verified on the server (`X-Org-Id` → active membership; 401/404 parity; no implicit platform-admin access) | ✅ | BE `9c49708`; isolation tests |
+| Tenant-scoped courses, curriculum, enrollment, progress; `organizationId` never from the client | ✅ | BE `9c49708`; 34-case matrix; mutation-checked |
+| Org management (admin-created orgs, owner/admin member management, last-owner protection) | ✅ | BE `7095f89` |
+| Frontend switcher, per-user org selection, cache reset on switch, effective-role navigation, members and organizations pages | ✅ | FE `55f81a7`; e2e 14/14 |
+| **Postgres RLS (second layer)** | ⏳ next | Application layer is complete and tested; RLS adds defence in depth |
+| Email invitations, guardian links (10.12), cohorts and seat licences (10.10), SSO (10.11) | ⏳ later | Built on this foundation |
+
+**Found and fixed during e2e:**
+- Switching org could land on `/unauthorized`. Guards now send users to their own area.
+- The global rate limiter replied in plain text instead of the JSON envelope.
+
+**UX follow-up:** public pages (catalog, course detail) have no org switcher or context indicator. Users switch from their dashboard.
+
 ## 2. Architecture improvements
 
 | # | Item | Why | What changes | Benefit | Depends on | Cx | Seq |

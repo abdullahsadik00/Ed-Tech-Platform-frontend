@@ -11,8 +11,9 @@
 | Audit baseline | 2.0 | 1.0 | 2.5 | 2.0 | 2.0 | 2.0 | 2.0 | 1.5 | 2.0 | 1.0 | **1.8** |
 | After Phase 0 | 2.0 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 2.5 | 2.0 | 2.0 | 1.0 | **2.1** |
 | After Phase 1 (branch) | 2.5 | 2.0* | 3.0 | 2.5 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 1.5 | **2.3** |
+| After Phase 2 step 1: tenancy (branch) | 3.0 | 2.5 | 3.0 | 2.5 | 2.5 | 2.5 | 2.5 | 2.0 | 2.0 | 2.0 | **2.5** |
 
-\*Security is held at 2 by the scoring cap: one High remains open, SEC-20 (no tenant isolation model). Every other High from the audit is now closed. On evidence alone Security would be about 3; it reaches that once the tenancy foundation (roadmap 2.8) lands.
+\*Phase 1 row: Security was held at 2 by the scoring cap while SEC-20 (no tenant isolation model) was open; the tenancy step closes it at the application layer. Every other High from the audit is now closed. On evidence alone Security would be about 3; it reaches that once the tenancy foundation (roadmap 2.8) lands.
 
 ## Phase 1 (identity hardening): done on branch
 
@@ -50,11 +51,22 @@ This release changes how login works. Do these in order:
 5. **Create the first admin:** `npm run admin:grant -- you@example.com` against the production DB.
 6. **Check client IPs.** The `/api` rewrite adds a proxy hop. After deploy, confirm `LoginHistory.ipAddress` shows real client IPs. If it shows Vercel addresses, set `TRUST_PROXY=2`.
 
+## Phase 2, step 1: tenancy foundation (branch `feature/multi-tenancy`, not merged)
+
+Stacked on `feature/enterprise-hardening`; open its PR after that one is merged.
+
+- **Organisations and memberships:** many per user, with org roles (owner/admin/teacher/learner) separate from platform roles.
+- **Tenant context:** `X-Org-Id` is verified against an active membership on every request. Org courses, curriculum, enrollments and progress are private to the org.
+- **Screens:** org switcher; Members page for org owners and admins; Organizations page for platform admins.
+- **Tests:** BE **160/160**, including a 34-case cross-tenant isolation matrix (mutation-checked). FE **55/55**. Tenancy e2e **14/14**. Phase 1 e2e re-run **18/18**.
+- **Readiness:** **2.5** (was 2.3). Security 2.5, Architecture 3.0, Database 2.5, Product 2.0.
+- **Next:** Postgres RLS as a second layer, email invitations, a context indicator on public pages; then guardians, cohorts and seat licences.
+
 ## Open Critical / High issues
 
 | ID | Issue | Severity |
 |---|---|---|
-| SEC-20 | No tenant isolation model; B2B scope requires one | High |
+| SEC-20 | Tenant isolation: done at the app layer on `feature/multi-tenancy`; RLS second layer pending | Medium (was High) |
 | BUG-09 | Settings: profile, address, payment, bank and notifications tabs are still UI-only (password tab now works) | High |
 | BUG-11 | No edit UI for course, section or lesson (API exists) | High |
 | SEC-13 | No audit log of admin/instructor actions (application reviews record reviewer and time only) | Medium |
@@ -64,7 +76,7 @@ This release changes how login works. Do these in order:
 | Bundle | Main JS chunk 506 KB; needs route-level code splitting (5.3) | Medium |
 
 ## Product coverage by persona
-Students ~50% · Teachers ~35% · Platform admins ~20% · Parents 0% · Institutions 0% · Corporate clients 0%
+Students ~50% · Teachers ~35% · Platform admins ~25% · Parents 0% · Institutions ~15% · Corporate clients ~10% (with `feature/multi-tenancy`)
 
 ## Next (needs approval)
 **Phase 2, foundations:**

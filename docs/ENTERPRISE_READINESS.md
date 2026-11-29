@@ -116,3 +116,23 @@ The same method and caps as §1 apply. Only dimensions with new evidence changed
 | **Overall (10 dims)** | **2.1** | **2.3** | | |
 
 **Confidence: High** for code and tests; **Medium** for production behaviour behind the Vercel rewrite (client IP hop count, cookie behaviour on the real domains). Verify after deploy (rollout checklist, step 6).
+
+## 7. Re-assessment after Phase 2, step 1: tenancy foundation (2026-11-29, branch not yet merged)
+
+| Dimension | After P1 | Now | Evidence | Remaining gap |
+|---|---|---|---|---|
+| Architecture | 2.5 | **3.0** | Tenant context middleware plus a central scoping service used by every course-data path; org service; platform vs org roles separated | RLS layer; remaining controllers not yet in services; no versioning |
+| Security | 2.0 (capped) | **2.5** | SEC-20 closed at the application layer: verified membership, 401/404 parity, no implicit admin access, body tenant ignored, 34 isolation tests, mutation-checked | Privacy baseline (SEC-17, High before real users), audit log (SEC-13), RLS second layer |
+| Database | 2.0 | **2.5** | Tenant keys with `RESTRICT`, composite indexes, membership uniqueness | Legacy columns and dual status fields (TD-02/04) |
+| Product completeness | 1.5 | **2.0** | Institutions and companies: private org catalog, members and roles, org-scoped authoring and enrollment | Invitations, cohorts, seats, reports, SSO, guardians |
+| Backend, Frontend, UX, Testing, DevOps, Scalability | 3.0 / 2.5 / 2.5 / 2.5 / 2.0 / 2.0 | unchanged | BE 160 tests, FE 55, tenancy e2e 14/14 | Committed e2e suite, observability, staging |
+| **Overall (10 dims)** | **2.3** | **2.5** | | |
+
+Multi-tenancy (supplementary dimension): **0 → 2.5**.
+
+Persona coverage:
+- Institutions: ~0% → ~15%
+- Corporate clients: ~0% → ~10%
+- Parents: still 0%; needs guardian links
+
+**Confidence: High** for application-layer isolation (tests plus mutation check). Production cookie and proxy behaviour still needs the post-deploy checks in the rollout checklist.

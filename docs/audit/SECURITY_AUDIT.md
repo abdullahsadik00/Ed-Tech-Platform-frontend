@@ -118,7 +118,7 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 - No email verification (`isEmailVerified` unused), no password reset, no change-password, no MFA. Minimum password length is 6.
 - **Fix.** Minimum length 10, check against breached passwords (k-anonymity HIBP API). Hashed single-use reset and verify tokens with expiry; the current schema stores them as plaintext unique columns (`User.token`, `resetPasswordToken`, `emailVerificationToken`), so hash them when implementing. Optional TOTP MFA for instructors and admins. Consider bcrypt cost 12, or argon2id.
 
-### SEC-20: No tenant isolation model (High for B2B)
+### SEC-20: No tenant isolation model (High for B2B). **Status 2026-11-29: closed at the application layer on `feature/multi-tenancy`** (verified membership context, central scoping, 34 isolation tests). Postgres RLS as a second layer is the remaining follow-up.
 - **Where.** BE `prisma/schema.prisma` has no organisation or tenant key. Controllers query globally.
 - **Why it matters now.** CLAUDE.md commits the product to institutions, parents and corporate customers. The first org-scoped feature built on the current data-access pattern would rely on hand-written `where` clauses in each controller. One missed clause means cross-tenant exposure of student and minors' data (OWASP API1 BOLA at tenant level).
 - **Fix.** Tenancy foundation (roadmap 2.8, RECOMMENDED_ARCHITECTURE.md §5a):
