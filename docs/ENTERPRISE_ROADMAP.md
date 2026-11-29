@@ -110,14 +110,17 @@ gantt
 | Tenant-scoped courses, curriculum, enrollment, progress; `organizationId` never from the client | ✅ | BE `9c49708`; 34-case matrix; mutation-checked |
 | Org management (admin-created orgs, owner/admin member management, last-owner protection) | ✅ | BE `7095f89` |
 | Frontend switcher, per-user org selection, cache reset on switch, effective-role navigation, members and organizations pages | ✅ | FE `55f81a7`; e2e 14/14 |
-| **Postgres RLS (second layer)** | ⏳ next | Application layer is complete and tested; RLS adds defence in depth |
-| Email invitations, guardian links (10.12), cohorts and seat licences (10.10), SSO (10.11) | ⏳ later | Built on this foundation |
+| Second isolation layer | ✅ | BE `dee760b`: Prisma tenant guard (AsyncLocalStorage context) scoping Course, Enrollment, Section, SubSection and both progress tables. Mutation-checked: the guard alone passes the 34-case matrix. Postgres RLS evaluated and deferred, because the transaction pooler would need a per-query transaction under Prisma. |
+| Email invitations | ✅ | BE `ff955a2`, FE `e602283`; e2e 15/15 |
+| Audit log (3.6 / SEC-13) | ✅ | BE `772039e`; append-only (trigger), admin and org views |
+| Structured logs + readiness (8.1 / 4.8) | ✅ | BE `d84e5ff`, `549b646`; pino JSON, request ids, redaction, `/api/ready` |
+| Guardian links (10.12), cohorts and seat licences (10.10), SSO (10.11), Sentry (8.1, needs a DSN) | ⏳ later | Built on this foundation |
 
 **Found and fixed during e2e:**
 - Switching org could land on `/unauthorized`. Guards now send users to their own area.
 - The global rate limiter replied in plain text instead of the JSON envelope.
 
-**UX follow-up:** public pages (catalog, course detail) have no org switcher or context indicator. Users switch from their dashboard.
+**UX follow-up (done):** the catalog now shows which organisation's courses it lists, and its header reflects the signed-in state.
 
 ## 2. Architecture improvements
 

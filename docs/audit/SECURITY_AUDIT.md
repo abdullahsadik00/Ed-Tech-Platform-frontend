@@ -92,7 +92,7 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 - **Where.** FE `vercel.json` (no `headers`).
 - **Fix.** Add `Content-Security-Policy` (see SEC-01), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `frame-ancestors 'none'`. Start in `Content-Security-Policy-Report-Only` for a week.
 
-### SEC-13: No audit trail or security logging (Medium). OWASP A09; ISO 27001 A.8.15/A.8.16; SOC 2 CC7.2
+### SEC-13: No audit trail or security logging (Medium). **Status 2026-11-29: closed on `feature/multi-tenancy`** (append-only audit log, structured request logs with redaction). OWASP A09; ISO 27001 A.8.15/A.8.16; SOC 2 CC7.2
 - No request logging, request IDs, or record of who changed which course or role. Errors go to `console.error` only. No alerting.
 - **Fix.** `pino-http` with request IDs and redaction (Authorization, password, token). Sentry on FE and BE. An append-only `AuditLog` table (`actorId, action, entity, entityId, before, after, ip, at`) written from the service layer for auth events, role changes, publish/unpublish, deletes, enrollments and payments.
 

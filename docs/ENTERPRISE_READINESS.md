@@ -136,3 +136,14 @@ Persona coverage:
 - Parents: still 0%; needs guardian links
 
 **Confidence: High** for application-layer isolation (tests plus mutation check). Production cookie and proxy behaviour still needs the post-deploy checks in the rollout checklist.
+
+## 8. Re-assessment after Phase 2, step 2 (2026-11-29, branch not yet merged)
+
+| Dimension | Step 1 | Now | Evidence | Remaining gap |
+|---|---|---|---|---|
+| Security | 2.5 | **3.0** | Two independent isolation layers (mutation-checked); append-only audit log of privileged actions; invitations bound to email; no open High findings in the audit register | Privacy baseline (SEC-17) before real users; MFA for admins (3.9) |
+| DevOps | 2.0 | **2.5** | Structured JSON logs with request ids and redaction; DB-aware `/api/ready` for monitors | Sentry/alerting (needs a DSN), staging environment, DR runbook |
+| Other dimensions | | unchanged | BE 200 tests, FE 55, e2e (invite 15/15, tenancy 14/14, Phase 1 18/18) | Committed e2e suite, observability backend, service layer for the remaining modules |
+| **Overall (10 dims)** | **2.5** | **2.6** | | |
+
+The landing page on `feature/landing-page` (stacked on this branch) is assessed separately in its PR. It also fixes an app-wide rendering bug (theme colours not mapped: invisible primary buttons and menu backgrounds), which raises UX once merged.

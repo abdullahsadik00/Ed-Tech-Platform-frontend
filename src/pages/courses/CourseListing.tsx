@@ -1,6 +1,10 @@
 import { useState, useCallback } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useOrg } from '@/hooks/use-org';
+import { useEffectiveRole } from '@/hooks/use-effective-role';
+import { homeFor } from '@/lib/redirect';
 import { Link } from 'react-router-dom';
-import { Search, BookOpen, Users, Clock } from 'lucide-react';
+import { Search, BookOpen, Users, Clock, Building2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -95,6 +99,9 @@ function CardSkeleton() {
 }
 
 export default function CourseListing() {
+  const user = useAuth((s) => s.user);
+  const activeOrg = useOrg((s) => s.active);
+  const role = useEffectiveRole();
   const [inputValue, setInputValue] = useState('');
   const [search, setSearch] = useState('');
   const [level, setLevel] = useState('');
@@ -128,15 +135,36 @@ export default function CourseListing() {
             EdTech
           </Link>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/login">Login</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link to="/login">Get started</Link>
-            </Button>
+            {user ? (
+              <Button size="sm" asChild>
+                <Link to={homeFor(role)}>Dashboard</Link>
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/login">Login</Link>
+                </Button>
+                <Button size="sm" asChild>
+                  <Link to="/signup">Get started</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
+
+      {/* Which catalog this is: an organisation's private courses, or the public marketplace. */}
+      {activeOrg && (
+        <div role="status" className="bg-blue-50 border-b border-blue-100">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 text-sm text-blue-900 flex flex-wrap items-center gap-x-2">
+            <Building2 className="h-4 w-4" aria-hidden="true" />
+            <span>
+              Showing <span className="font-medium">{activeOrg.name}</span>&apos;s private courses.
+            </span>
+            <Link to={homeFor(role)} className="underline">Switch to the marketplace from your dashboard</Link>
+          </div>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-8">

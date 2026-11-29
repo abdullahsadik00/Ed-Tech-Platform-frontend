@@ -4,7 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError } from '@/lib/api';
 import { useOrg, type OrgRole } from '@/hooks/use-org';
-import { useAddMember, useChangeMemberRole, useMembers, useRevokeMember } from '@/hooks/queries/use-organizations';
+import {
+  useAddMember,
+  useChangeMemberRole,
+  useInvitations,
+  useInvite,
+  useMembers,
+  useRevokeInvitation,
+  useRevokeMember,
+} from '@/hooks/queries/use-organizations';
 
 const ROLES: { value: OrgRole; label: string }[] = [
   { value: 'LEARNER', label: 'Learner' },
@@ -24,6 +32,11 @@ export default function OrgMembers() {
   const revoke = useRevokeMember(active?.id);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<OrgRole>('LEARNER');
+  const invitations = useInvitations(active?.id);
+  const invite = useInvite(active?.id);
+  const revokeInvite = useRevokeInvitation(active?.id);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<OrgRole>('LEARNER');
   const isOwner = active?.role === 'ORG_OWNER';
   const assignable = ROLES.filter((r) => isOwner || r.value === 'LEARNER' || r.value === 'TEACHER');
 
@@ -44,7 +57,7 @@ export default function OrgMembers() {
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-xl font-bold text-gray-900">Members of {active.name}</h1>
-        <p className="text-sm text-gray-500 mt-1">People need an EdTech account before you can add them.</p>
+        <p className="text-sm text-gray-500 mt-1">Add people who already have an EdTech account, or invite anyone by email.</p>
       </div>
 
       <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2 bg-white border rounded-lg p-4">
@@ -57,6 +70,52 @@ export default function OrgMembers() {
         </select>
         <Button type="submit" size="sm" disabled={add.isPending}>{add.isPending ? 'Adding…' : 'Add member'}</Button>
       </form>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          invite.mutate(
+            { email: inviteEmail, role: inviteRole },
+            {
+              onSuccess: () => { toast.success(`Invitation sent to ${inviteEmail}.`); setInviteEmail(''); },
+              onError: (err) => toast.error(errorText(err, 'Could not send the invitation.')),
+            }
+          );
+        }}
+        className="flex flex-col sm:flex-row gap-2 bg-white border rounded-lg p-4"
+        aria-label="Invite by email"
+      >
+        <label htmlFor="invite-email" className="sr-only">Email to invite</label>
+        <input id="invite-email" type="email" required value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)}
+          placeholder="Invite by email (no account needed)" className="flex-1 border rounded-md px-3 py-1.5 text-sm" />
+        <label htmlFor="invite-role" className="sr-only">Role for the invitation</label>
+        <select id="invite-role" value={inviteRole} onChange={(e) => setInviteRole(e.target.value as OrgRole)} className="border rounded-md px-2 py-1.5 text-sm">
+          {assignable.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+        </select>
+        <Button type="submit" size="sm" variant="outline" disabled={invite.isPending}>{invite.isPending ? 'Sending…' : 'Send invitation'}</Button>
+      </form>
+
+      {invitations.data && invitations.data.data.length > 0 && (
+        <section aria-labelledby="pending-invites">
+          <h2 id="pending-invites" className="text-sm font-semibold text-gray-700 mb-2">Pending invitations</h2>
+          <ul className="divide-y bg-white border rounded-lg" data-testid="pending-invitations">
+            {invitations.data.data.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
+                <span className="flex-1 min-w-[12rem]">{i.email}</span>
+                <span className="text-xs text-gray-500">{ROLES.find((r) => r.value === i.role)?.label}</span>
+                <span className="text-xs text-gray-400">expires {new Date(i.expiresAt).toLocaleDateString()}</span>
+                <Button size="sm" variant="ghost" disabled={revokeInvite.isPending}
+                  onClick={() => revokeInvite.mutate({ id: i.id }, {
+                    onSuccess: () => toast.success('Invitation cancelled.'),
+                    onError: (err) => toast.error(errorText(err, 'Could not cancel the invitation.')),
+                  })}>
+                  Cancel
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {isLoading && <Skeleton className="h-32 w-full" />}
       {isError && <p role="alert" className="text-sm text-red-600">Couldn&apos;t load members. Please refresh.</p>}

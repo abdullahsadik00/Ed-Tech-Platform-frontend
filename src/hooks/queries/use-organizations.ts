@@ -72,3 +72,55 @@ export function useCreateOrganization() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'organizations'] }),
   });
 }
+
+export type PendingInvitation = {
+  id: number;
+  email: string;
+  role: OrgRole;
+  expiresAt: string;
+  createdAt: string;
+  invitedBy?: { firstName: string; lastName: string } | null;
+};
+export type InvitationPreview = {
+  organization: { name: string; type: OrganizationType };
+  role: OrgRole;
+  email: string;
+  expiresAt: string;
+};
+
+export const invitationKeys = {
+  pending: (orgId: number | undefined) => ['org', orgId, 'invitations'] as const,
+  preview: (token: string | null) => ['invitation', 'preview', token] as const,
+};
+
+export function useInvitations(orgId: number | undefined) {
+  return useQuery({
+    queryKey: invitationKeys.pending(orgId),
+    queryFn: () => api.get<ApiResponse<PendingInvitation[]>>('/api/org/invitations'),
+    enabled: !!orgId,
+  });
+}
+
+function useInvitationMutation<TVars>(fn: (vars: TVars) => Promise<unknown>, orgId: number | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: invitationKeys.pending(orgId) }),
+  });
+}
+
+export const useInvite = (orgId: number | undefined) =>
+  useInvitationMutation((v: { email: string; role: OrgRole }) => api.post('/api/org/invitations', v), orgId);
+
+export const useRevokeInvitation = (orgId: number | undefined) =>
+  useInvitationMutation((v: { id: number }) => api.delete(`/api/org/invitations/${v.id}`), orgId);
+
+/** Public preview of an invitation (no sign-in needed; the token is the credential). */
+export function useInvitationPreview(token: string | null) {
+  return useQuery({
+    queryKey: invitationKeys.preview(token),
+    queryFn: () => api.get<ApiResponse<InvitationPreview>>(`/api/invitations/preview?token=${encodeURIComponent(token!)}`),
+    enabled: !!token,
+    retry: false,
+  });
+}
