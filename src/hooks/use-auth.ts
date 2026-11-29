@@ -84,12 +84,18 @@ const message = (error: unknown, fallback: string) => (error instanceof ApiError
 
 export const useAuth = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       status: 'unknown',
       isAuthenticated: false,
 
       hydrate: async () => {
+        // Nobody has signed in on this device: there is no session to check, so skip
+        // the /me + refresh round trip (and its two 401s) for anonymous visitors.
+        if (!get().user) {
+          set(signedOut);
+          return;
+        }
         try {
           const res = await api.get<{ data: { user: ApiUser } }>('/api/auth/me');
           set(signedIn(toUser(res.data.user)));

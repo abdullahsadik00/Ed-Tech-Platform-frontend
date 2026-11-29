@@ -117,7 +117,9 @@ export function OpenSource() {
 
         <div className="mt-12 grid gap-10 md:grid-cols-2">
           {(Object.keys(site.repos) as RepoKey[]).map((k) => (
-            <RepoCard key={k} repoKey={k} stats={byKey(k)} loading={isLoading} />
+            <div key={k} className="min-w-0">
+              <RepoCard repoKey={k} stats={byKey(k)} loading={isLoading} />
+            </div>
           ))}
         </div>
         {isError && (
@@ -126,12 +128,13 @@ export function OpenSource() {
           </p>
         )}
 
+        {/* min-w-0: let long commit messages truncate instead of widening the column */}
         <div className="mt-16 grid gap-12 lg:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-400">Contributors</h3>
             <div className="mt-5"><Contributors /></div>
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-400">Recent activity</h3>
             <div className="mt-3"><RecentActivity /></div>
           </div>
