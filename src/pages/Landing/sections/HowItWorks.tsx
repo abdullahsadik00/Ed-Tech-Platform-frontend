@@ -15,7 +15,7 @@ const TRACKS = [
     name: 'Teaching',
     steps: [
       { title: 'Apply to teach', body: 'Tell us what you want to teach. A platform admin reviews the application, and once approved the instructor tools unlock.' },
-      { title: 'Build the curriculum', body: 'Create a course, add sections, and add lessons from YouTube or other video links, audio, or documents.' },
+      { title: 'Build the curriculum', body: 'Create a course, add sections, and add lessons from YouTube or other video links, or documents.' },
       { title: 'Publish', body: 'A course needs at least one lesson before it can go live. You can unpublish it again whenever you need to.' },
     ],
   },

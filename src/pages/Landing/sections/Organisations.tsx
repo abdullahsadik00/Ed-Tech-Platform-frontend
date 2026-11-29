@@ -29,7 +29,7 @@ export function Organisations() {
           </dl>
           <p className="mt-8 border-l-2 border-zinc-300 pl-4 text-sm text-zinc-600">
             Today a platform administrator creates each organisation and names its owner, who then adds people by email.
-            Email invitations, cohorts and seat licences are on the roadmap.
+            Invite people by email to join. Cohorts and seat licences are on the roadmap.
           </p>
         </div>
         <div className="space-y-8 lg:pt-6">

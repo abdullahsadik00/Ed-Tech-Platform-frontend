@@ -9,7 +9,7 @@ const AUDIENCES = [
     points: [
       'Search the catalogue and filter by level',
       'See the full curriculum before you enrol',
-      'Video, audio and document lessons in one player',
+      'Video and document lessons in one player',
       'Progress saved per lesson, across devices',
     ],
     cta: { to: '/courses', label: 'Browse the catalogue' },

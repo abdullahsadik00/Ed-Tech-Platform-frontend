@@ -8,9 +8,10 @@ const AVAILABLE = [
   'Course pages with the full curriculum',
   'Free enrolment and a lesson-by-lesson player',
   'Per-lesson progress and learner dashboards',
-  'Course builder: sections, video, audio and document lessons',
+  'Course builder: sections, video and document lessons',
   'Instructor applications reviewed by admins',
   'Organisations with private catalogues and roles',
+  'Email invitations to join an organisation',
   'Email verification, password reset and secure sessions',
 ];
 
@@ -19,7 +20,7 @@ const PLANNED = [
   { item: 'Quizzes and assignments', note: 'Graded by the platform, with attempt limits.' },
   { item: 'Certificates of completion', note: 'With a public verification link.' },
   { item: 'Editing lessons after creation', note: 'Today lessons are added or removed, not edited in place.' },
-  { item: 'Email invitations, cohorts and seat licences', note: 'For schools and corporate training.' },
+  { item: 'Cohorts and seat licences', note: 'For schools and corporate training.' },
   { item: 'Parent and guardian accounts', note: 'With consent and read-only progress.' },
   { item: 'In-app notifications', note: 'Enrolment, new lessons and reminders.' },
   { item: 'Instructor analytics', note: 'Completion funnels and drop-off per lesson.' },

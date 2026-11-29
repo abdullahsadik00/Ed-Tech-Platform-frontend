@@ -21,7 +21,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'What can a lesson contain?',
-    a: 'A YouTube video or any video on an https link, an audio file, or a document link (PDF, slides, an article). Uploading files directly isn’t supported yet.',
+    a: 'A YouTube video or any video on an https link, or a document link (PDF, slides, an article). Uploading files directly isn’t supported yet.',
   },
   {
     q: 'How do organisations work?',
