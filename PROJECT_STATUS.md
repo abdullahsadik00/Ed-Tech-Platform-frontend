@@ -12,6 +12,7 @@
 | After Phase 0 | 2.0 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 2.5 | 2.0 | 2.0 | 1.0 | **2.1** |
 | After Phase 1 (branch) | 2.5 | 2.0* | 3.0 | 2.5 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 1.5 | **2.3** |
 | After Phase 2 step 1: tenancy (branch) | 3.0 | 2.5 | 3.0 | 2.5 | 2.5 | 2.5 | 2.5 | 2.0 | 2.0 | 2.0 | **2.5** |
+| After Phase 2 step 2: guard, invitations, audit, logging (branch) | 3.0 | 3.0 | 3.0 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 | 2.0 | 2.0 | **2.6** |
 
 \*Phase 1 row: Security was held at 2 by the scoring cap while SEC-20 (no tenant isolation model) was open; the tenancy step closes it at the application layer. Every other High from the audit is now closed. On evidence alone Security would be about 3; it reaches that once the tenancy foundation (roadmap 2.8) lands.
 
@@ -60,16 +61,26 @@ Stacked on `feature/enterprise-hardening`; open its PR after that one is merged.
 - **Screens:** org switcher; Members page for org owners and admins; Organizations page for platform admins.
 - **Tests:** BE **160/160**, including a 34-case cross-tenant isolation matrix (mutation-checked). FE **55/55**. Tenancy e2e **14/14**. Phase 1 e2e re-run **18/18**.
 - **Readiness:** **2.5** (was 2.3). Security 2.5, Architecture 3.0, Database 2.5, Product 2.0.
-- **Next:** Postgres RLS as a second layer, email invitations, a context indicator on public pages; then guardians, cohorts and seat licences.
+- **Step 2 (same branch, 2026-11-29):**
+  - **Second isolation layer:** a Prisma tenant guard in the database client.
+    - With the service-layer filters disabled, the isolation matrix still passes 34/34; with both layers disabled it fails.
+    - Postgres RLS was evaluated and deferred: Neon's transaction pooler with Prisma would need a transaction on every query.
+  - **Email invitations:** single-use, bound to the invited email, with an `/invite` page and pending list.
+  - **Audit log (SEC-13):** append-only, with admin and org views.
+  - **Structured JSON logs:** request IDs and redaction.
+  - **Readiness:** `/api/ready` checks the database.
+  - **Catalog:** shows which organisation you're in.
+  - **Tests:** BE **200/200**, FE **55/55**. Invitation e2e **15/15**; tenancy e2e re-run **14/14**.
+- **Next:** guardian links, cohorts and seat licences; Sentry (needs a DSN from you); OpenAPI + `/api/v1`.
 
 ## Open Critical / High issues
 
 | ID | Issue | Severity |
 |---|---|---|
-| SEC-20 | Tenant isolation: done at the app layer on `feature/multi-tenancy`; RLS second layer pending | Medium (was High) |
+| SEC-20 | Tenant isolation: two independent layers (service + DB-client guard) on `feature/multi-tenancy` | Closed on branch |
 | BUG-09 | Settings: profile, address, payment, bank and notifications tabs are still UI-only (password tab now works) | High |
 | BUG-11 | No edit UI for course, section or lesson (API exists) | High |
-| SEC-13 | No audit log of admin/instructor actions (application reviews record reviewer and time only) | Medium |
+| SEC-13 | Audit log: done on `feature/multi-tenancy` | Closed on branch |
 | SEC-17 | Privacy baseline (retention, export/delete, consent; minors in scope) | Medium → High before real users |
 | BUG-05/06 | Stale progress %; unpublishing locks enrolled learners out | Medium |
 | Demo | Visitors share the demo accounts and can change their passwords (resets on the next deploy with `DEMO_MODE`) | Low (demo only) |
