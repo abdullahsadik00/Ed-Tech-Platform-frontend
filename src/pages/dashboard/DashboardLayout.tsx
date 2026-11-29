@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -15,6 +15,7 @@ import { AdminMenu } from '@/components/dashboard/menu/AdminMenu';
 import { useAuth } from '@/hooks/use-auth';
 import { useEffectiveRole } from '@/hooks/use-effective-role';
 import { api, ApiError } from '@/lib/api';
+import { PageLoading } from '@/routes/PageLoading';
 
 /** Prompts users who haven't confirmed their email yet, with a way to get a new link. */
 function VerifyEmailBanner() {
@@ -80,7 +81,10 @@ const DashboardLayout = () => {
           {user && !user.isEmailVerified && <VerifyEmailBanner />}
           <main className="flex-1 overflow-auto bg-[#f6f6f6]">
             <div className="container mx-auto p-6">
-              <Outlet />
+              {/* Pages load on demand; keep the sidebar and header while one loads. */}
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
             </div>
           </main>
         </div>

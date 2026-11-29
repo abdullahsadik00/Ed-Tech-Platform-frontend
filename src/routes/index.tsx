@@ -1,33 +1,38 @@
+import { lazy } from 'react';
 import { createRoutesFromElements, Route } from 'react-router-dom';
-import TeacherDashboard from '@/pages/dashboard/teacher/teacher.dashboard';
-import StudentDashboard from '@/pages/dashboard/student/student.dashboard';
 import Landing from '@/pages/Landing/Landing';
-import LoginPage from '@/pages/auth/Login';
-import SignupPage from '@/pages/auth/Signup';
-import ForgotPasswordPage from '@/pages/auth/ForgotPassword';
-import ResetPasswordPage from '@/pages/auth/ResetPassword';
-import VerifyEmailPage from '@/pages/auth/VerifyEmail';
-import Unauthorized from '@/pages/Unauthorized';
-import CourseListing from '@/pages/courses/CourseListing';
-import CourseDetail from '@/pages/courses/CourseDetail';
-import CreateCourse from '@/pages/instructor/CreateCourse';
-import CourseEditor from '@/pages/instructor/CourseEditor';
-import CoursePlayer from '@/pages/learn/CoursePlayer';
-import ApplyToTeach from '@/pages/teach/ApplyToTeach';
-import AdminApplications from '@/pages/admin/AdminApplications';
-import AdminOrganizations from '@/pages/admin/AdminOrganizations';
-import OrgMembers from '@/pages/org/OrgMembers';
 import { ProtectedRoute } from './protectedRoute';
 import { ComingSoon } from './ComingSoon';
-import DashboardLayout from '@/pages/dashboard/DashboardLayout';
-import { Overview } from '@/pages/dashboard/components/Overview';
-import { Courses } from '@/pages/dashboard/components/Courses';
-import Setting from '@/pages/dashboard/components/Setting';
+import { RootLayout } from './PageLoading';
+
+// Route-level code splitting: the landing page ships on its own, and each area
+// (auth, catalog, player, dashboards, course builder, admin) loads when first visited.
+const LoginPage = lazy(() => import('@/pages/auth/Login'));
+const SignupPage = lazy(() => import('@/pages/auth/Signup'));
+const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPassword'));
+const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPassword'));
+const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmail'));
+const Unauthorized = lazy(() => import('@/pages/Unauthorized'));
+const CourseListing = lazy(() => import('@/pages/courses/CourseListing'));
+const CourseDetail = lazy(() => import('@/pages/courses/CourseDetail'));
+const CreateCourse = lazy(() => import('@/pages/instructor/CreateCourse'));
+const CourseEditor = lazy(() => import('@/pages/instructor/CourseEditor'));
+const CoursePlayer = lazy(() => import('@/pages/learn/CoursePlayer'));
+const ApplyToTeach = lazy(() => import('@/pages/teach/ApplyToTeach'));
+const AdminApplications = lazy(() => import('@/pages/admin/AdminApplications'));
+const AdminOrganizations = lazy(() => import('@/pages/admin/AdminOrganizations'));
+const OrgMembers = lazy(() => import('@/pages/org/OrgMembers'));
+const DashboardLayout = lazy(() => import('@/pages/dashboard/DashboardLayout'));
+const StudentDashboard = lazy(() => import('@/pages/dashboard/student/student.dashboard'));
+const TeacherDashboard = lazy(() => import('@/pages/dashboard/teacher/teacher.dashboard'));
+const Setting = lazy(() => import('@/pages/dashboard/components/Setting'));
+const Overview = lazy(() => import('@/pages/dashboard/components/Overview').then((m) => ({ default: m.Overview })));
+const Courses = lazy(() => import('@/pages/dashboard/components/Courses').then((m) => ({ default: m.Courses })));
 
 // Role guards decide what navigation shows; the API enforces permissions on every
 // request regardless (CLAUDE.md §6, SEC-14).
 export const routes = createRoutesFromElements(
-  <Route>
+  <Route element={<RootLayout />}>
     {/* Public routes */}
     <Route path="/" element={<Landing />} />
     <Route path="/login" element={<LoginPage />} />
