@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest something learners, teachers or organisations need.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/abdullahsadik00/Ed-Tech-Platform-frontend/blob/HEAD/docs/ENTERPRISE_ROADMAP.md) first. Your idea may already be planned, and a 👍 on an existing issue helps too.
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is this for?
+      multiple: true
+      options:
+        - Learners
+        - Teachers / instructors
+        - Schools and companies (organisations)
+        - Platform admins
+        - Contributors / developers
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: Describe the situation, not just the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
