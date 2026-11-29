@@ -1,7 +1,11 @@
 // Same-origin by default: in production the frontend's /api/* is rewritten to the
 // backend (vercel.json), and in development Vite proxies it (vite.config.ts). The
 // session lives in httpOnly cookies, so this client never sees a token (SEC-03).
+import { useOrg } from '@/hooks/use-org';
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? '';
+
+export const ORG_HEADER = 'X-Org-Id';
 
 export type FieldError = { field: string; message: string };
 
@@ -18,6 +22,18 @@ export class ApiError extends Error {
 }
 
 let onUnauthorized: (() => void) | null = null;
+let onOrgLost: (() => void) | null = null;
+
+/**
+ * Registers what to do when the API no longer recognises the active organisation
+ * (membership revoked, or the org removed): the app returns to the marketplace.
+ */
+export function setOrgLostHandler(handler: (() => void) | null) {
+  onOrgLost = handler;
+  return () => {
+    if (onOrgLost === handler) onOrgLost = null;
+  };
+}
 
 /**
  * Registers what to do when the session can't be renewed: the app signs the user
@@ -48,10 +64,16 @@ function refreshSession(): Promise<boolean> {
 }
 
 async function send(path: string, options: RequestInit) {
+  // The active organisation is only a request: the API verifies membership every time.
+  const orgId = useOrg.getState().active?.id;
   return fetch(`${BASE_URL}${path}`, {
     ...options,
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...options.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(orgId ? { [ORG_HEADER]: String(orgId) } : {}),
+      ...options.headers,
+    },
   });
 }
 
@@ -76,6 +98,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (!res.ok) {
+    if (res.status === 404 && data?.message === 'Organization not found' && useOrg.getState().active) onOrgLost?.();
     throw new ApiError(res.status, data?.message || `Request failed (${res.status})`, data?.errors ?? []);
   }
   if (data === null) {
@@ -90,5 +113,7 @@ export const api = {
     request<T>(path, { method: 'POST', body: JSON.stringify(body) }),
   put: <T>(path: string, body: unknown) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
+  patch: <T>(path: string, body: unknown) =>
+    request<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
 };

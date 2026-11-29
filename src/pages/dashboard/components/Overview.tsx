@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Calendar } from '@/components/ui/calendar';
 import { useAuth } from '@/hooks/use-auth';
+import { useEffectiveRole } from '@/hooks/use-effective-role';
 import { useMyEnrollments } from '@/hooks/queries/use-enrollment';
 import { useInstructorCourses } from '@/hooks/queries/use-courses';
 
@@ -238,10 +239,11 @@ function InstructorOverview({ name }: { name: string }) {
 }
 
 export function Overview() {
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
+  const role = useEffectiveRole();
   const [date, setDate] = useState<Date | undefined>(new Date());
 
-  const isInstructor = user?.role === 'teacher' || user?.role === 'admin';
+  const isInstructor = role === 'teacher' || role === 'admin';
   const firstName = user?.name?.split(' ')[0] ?? '';
 
   return (

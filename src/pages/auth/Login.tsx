@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
 import { postLoginPath } from '@/lib/redirect';
+import { effectiveRole } from '@/lib/effective-role';
+import { useOrg } from '@/hooks/use-org';
 
 // Public demo accounts, created by the backend seed (prisma/seed.ts).
 const DEMO_ACCOUNTS = [
@@ -29,7 +31,7 @@ const LoginPage = () => {
     setLoading(false);
     if (result.ok) {
       // A remembered path is only honoured if it belongs to this role (SEC-14).
-      navigate(postLoginPath(useAuth.getState().user?.role, from), { replace: true });
+      navigate(postLoginPath(effectiveRole(useAuth.getState().user?.role, useOrg.getState().active), from), { replace: true });
     } else {
       setError(result.error || 'Invalid email or password');
     }
@@ -41,7 +43,7 @@ const LoginPage = () => {
     const result = await login(account.email, DEMO_PASSWORD);
     setLoading(false);
     if (result.ok) {
-      navigate(postLoginPath(useAuth.getState().user?.role, from), { replace: true });
+      navigate(postLoginPath(effectiveRole(useAuth.getState().user?.role, useOrg.getState().active), from), { replace: true });
     } else {
       setError('The demo is unavailable right now. Please try again shortly.');
     }

@@ -1,6 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ReactNode } from 'react';
 import { useAuth, type UserRole } from '@/hooks/use-auth';
+import { useEffectiveRole } from '@/hooks/use-effective-role';
+import { homeFor } from '@/lib/redirect';
 
 interface ProtectedRouteProps {
   children?: ReactNode;
@@ -22,6 +24,8 @@ function SessionCheck() {
 
 export const ProtectedRoute = ({ children, allowedRoles, redirectPath = '/login' }: ProtectedRouteProps) => {
   const { status, user } = useAuth();
+  // Platform role combined with the role in the active organisation.
+  const role = useEffectiveRole();
   const location = useLocation();
   const currentPath = location.pathname + location.search;
 
@@ -38,14 +42,11 @@ export const ProtectedRoute = ({ children, allowedRoles, redirectPath = '/login'
     );
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return (
-      <Navigate
-        to="/unauthorized"
-        state={{ attemptedPath: currentPath, requiredRoles: allowedRoles, userRole: user.role }}
-        replace
-      />
-    );
+  // Outside your area (e.g. a student opening /teacher, or right after switching
+  // organisation changes your role): go to your own area rather than a dead end.
+  // Each role's home is always allowed for that role, so this can't loop.
+  if (allowedRoles && role && !allowedRoles.includes(role)) {
+    return <Navigate to={homeFor(role)} state={{ attemptedPath: currentPath }} replace />;
   }
 
   return children ? <>{children}</> : <Outlet />;

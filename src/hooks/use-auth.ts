@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { api, ApiError } from '@/lib/api';
+import { useOrg } from './use-org';
 
 export type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
 
@@ -66,7 +67,17 @@ export function toUser(user: ApiUser): User {
   };
 }
 
-const signedIn = (user: User) => ({ user, status: 'authenticated' as const, isAuthenticated: true });
+// A different person signing in on this device must not inherit the previous
+// person's organisation selection.
+function keepOrgOnlyFor(user: User) {
+  const org = useOrg.getState();
+  if (org.ownerUserId !== user.id) org.reset();
+}
+
+const signedIn = (user: User) => {
+  keepOrgOnlyFor(user);
+  return { user, status: 'authenticated' as const, isAuthenticated: true };
+};
 const signedOut = { user: null, status: 'anonymous' as const, isAuthenticated: false };
 
 const message = (error: unknown, fallback: string) => (error instanceof ApiError ? error.message : fallback);
@@ -119,10 +130,14 @@ export const useAuth = create<AuthState>()(
         } catch {
           // Even if the server can't be reached, forget the user on this device.
         }
+        useOrg.getState().reset();
         set(signedOut);
       },
 
-      clear: () => set(signedOut),
+      clear: () => {
+        useOrg.getState().reset();
+        set(signedOut);
+      },
 
       markEmailVerified: () => set((s) => (s.user ? { user: { ...s.user, isEmailVerified: true } } : {})),
     }),

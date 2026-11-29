@@ -2,7 +2,10 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
-import { ApiError, setUnauthorizedHandler } from '@/lib/api'
+import { ApiError, setOrgLostHandler, setUnauthorizedHandler } from '@/lib/api'
+import { useOrg } from '@/hooks/use-org'
+import { effectiveRole } from '@/lib/effective-role'
+import { homeFor } from '@/lib/redirect'
 import { useAuth } from '@/hooks/use-auth'
 import { routes } from './routes'
 
@@ -25,6 +28,15 @@ setUnauthorizedHandler(() => {
   queryClient.clear()
   toast.error('Your session has ended. Please log in again.')
   router.navigate('/login', { state: { from: window.location.pathname } })
+})
+
+// The API no longer recognises the active organisation (membership revoked or org
+// removed): go back to the marketplace with a clean cache.
+setOrgLostHandler(() => {
+  useOrg.getState().reset()
+  queryClient.clear()
+  toast.error('You no longer have access to that organization.')
+  router.navigate(homeFor(effectiveRole(useAuth.getState().user?.role, null)), { replace: true })
 })
 
 // Confirm the cookie session with the server once on load.
