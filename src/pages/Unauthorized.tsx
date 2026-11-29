@@ -18,7 +18,7 @@ const Unauthorized = () => {
         </button>
         <button
           className="px-4 py-2 rounded border"
-          onClick={() => { logout(); navigate('/login'); }}
+          onClick={async () => { await logout(); navigate('/login'); }}
         >
           Log Out
         </button>

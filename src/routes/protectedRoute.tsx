@@ -1,65 +1,52 @@
-// src/components/ProtectedRoute.tsx
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '@/hooks/use-auth';
 import { ReactNode } from 'react';
+import { useAuth, type UserRole } from '@/hooks/use-auth';
 
-type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
-
-// interface User {
-//   role?: UserRole;
-//   // Add other user properties as needed
-// }
 interface ProtectedRouteProps {
   children?: ReactNode;
+  /**
+   * Roles that may open this area. This is a navigation aid only: the API
+   * enforces permissions on every request (CLAUDE.md §6).
+   */
   allowedRoles?: UserRole[];
   redirectPath?: string;
-  fallback?: ReactNode;  
 }
 
-export const ProtectedRoute = ({
-  children,
-  allowedRoles,
-  redirectPath = '/login',
-  fallback = null,
-}: ProtectedRouteProps) => {
-  const { isAuthenticated, user } = useAuth();
-  const location = useLocation();
-  const currentPath = location.pathname;
+function SessionCheck() {
+  return (
+    <div className="flex h-screen items-center justify-center text-sm text-muted-foreground" role="status">
+      Checking your session…
+    </div>
+  );
+}
 
-  // If not authenticated, redirect to login
-  if (!isAuthenticated) {
+export const ProtectedRoute = ({ children, allowedRoles, redirectPath = '/login' }: ProtectedRouteProps) => {
+  const { status, user } = useAuth();
+  const location = useLocation();
+  const currentPath = location.pathname + location.search;
+
+  // The session is confirmed with the server on load (cookies aren't readable by JS).
+  if (status === 'unknown') return <SessionCheck />;
+
+  if (status !== 'authenticated' || !user) {
     return (
       <Navigate
         to={redirectPath}
-        state={{
-          from: currentPath,
-          message: 'Please login to access this page',
-        }}
+        state={{ from: currentPath, message: 'Please login to access this page' }}
         replace
       />
     );
   }
 
-  // If roles are specified but user doesn't have required role
-  if (allowedRoles && user?.role && !allowedRoles.includes(user.role)) {
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
       <Navigate
         to="/unauthorized"
-        state={{
-          attemptedPath: currentPath,
-          requiredRoles: allowedRoles,
-          userRole: user.role,
-        }}
+        state={{ attemptedPath: currentPath, requiredRoles: allowedRoles, userRole: user.role }}
         replace
       />
     );
   }
 
-  // If loading state (optional)
-  if (user === undefined) {
-    return fallback;
-  }
-
-  // Render children or outlet
   return children ? <>{children}</> : <Outlet />;
 };

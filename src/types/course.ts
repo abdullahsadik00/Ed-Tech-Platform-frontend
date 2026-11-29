@@ -16,7 +16,10 @@ export interface SubSection {
   title: string;
   description?: string;
   type: ContentType;
-  content: string;
+  /** Null when the API withholds it because the viewer isn't entitled to the lesson. */
+  content: string | null;
+  /** True when content was withheld (not enrolled and lesson not free). */
+  locked?: boolean;
   duration: number;
   order: number;
   isFree: boolean;
