@@ -101,6 +101,10 @@ export function Footer() {
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-zinc-500 sm:px-6">
           © {new Date().getFullYear()} {site.name} contributors. Maintained by{' '}
           <a href={maintainerUrl} className="underline underline-offset-4 hover:text-zinc-800">@{site.maintainer}</a> and the community.
+          <span className="mx-2" aria-hidden="true">·</span>
+          <Link to="/privacy" className="underline underline-offset-4 hover:text-zinc-800">Privacy</Link>
+          <span className="mx-2" aria-hidden="true">·</span>
+          <Link to="/terms" className="underline underline-offset-4 hover:text-zinc-800">Terms</Link>
         </p>
       </div>
     </footer>

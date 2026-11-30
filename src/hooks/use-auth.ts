@@ -20,6 +20,9 @@ type SignUpInput = {
   password: string;
   /** INSTRUCTOR opens an application for admin review; the account starts as a student. */
   role: 'STUDENT' | 'INSTRUCTOR';
+  /** Agreement to the terms and privacy policy, and which version of them (SEC-17). */
+  acceptTerms: true;
+  termsVersion: string;
 };
 
 /** `unknown` until the session has been checked with the server on load. */

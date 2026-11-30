@@ -64,6 +64,7 @@ test('the invitee signs up with the pre-filled email, joins, and is switched int
   await invitee.fill('#firstName', 'Nia');
   await invitee.fill('#lastName', 'Newbie');
   await invitee.fill('#password', PASSWORD);
+  await invitee.check('#acceptTerms');
   await invitee.getByRole('button', { name: 'Create account' }).click();
   await invitee.waitForURL(/\/invite/);
   await invitee.getByRole('button', { name: `Join ${orgName}` }).click();
