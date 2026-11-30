@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-30 · **Merged to `main` (deploying):** Phase 0, Phase 1 and Phase 2 multi-tenancy in both repos, and the landing page. **On branch:** `feature/curriculum-reorder` in both repos (section and lesson reordering).
+**Last updated:** 2026-11-30 · **Merged to `main` (deploying):** Phase 0, Phase 1 and Phase 2 multi-tenancy in both repos, and the landing page. Course editing and reordering merged (FE #14, #15, BE #3). **On branch:** `feature/e2e-ci` in both repos (Phase 3a).
 **Stage:** B2C learning-loop MVP with production-grade identity. **Not multi-tenant yet.**
 **Standards:** `CLAUDE.md` (both repos). **Full assessment:** `docs/audit/`, `docs/ENTERPRISE_READINESS.md`, `docs/ENTERPRISE_ROADMAP.md`.
 
@@ -13,6 +13,7 @@
 | After Phase 1 (branch) | 2.5 | 2.0* | 3.0 | 2.5 | 2.0 | 2.5 | 2.5 | 2.0 | 2.0 | 1.5 | **2.3** |
 | After Phase 2 step 1: tenancy (branch) | 3.0 | 2.5 | 3.0 | 2.5 | 2.5 | 2.5 | 2.5 | 2.0 | 2.0 | 2.0 | **2.5** |
 | After Phase 2 step 2: guard, invitations, audit, logging (branch) | 3.0 | 3.0 | 3.0 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 | 2.0 | 2.0 | **2.6** |
+| After Phase 3a: e2e in CI, CodeQL, Dependabot (branch) | 3.0 | 3.0 | 3.0 | 2.5 | 2.5 | 2.5 | 3.0 | 3.0 | 2.0 | 2.0 | **2.7** |
 
 \*Phase 1 row: Security was held at 2 by the scoring cap while SEC-20 (no tenant isolation model) was open; the tenancy step closes it at the application layer. Every other High from the audit is now closed. On evidence alone Security would be about 3; it reaches that once the tenancy foundation (roadmap 2.8) lands.
 
@@ -102,6 +103,7 @@ Students ~50% · Teachers ~35% · Platform admins ~25% · Parents 0% · Institut
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-11-30 | Phase 3a on `feature/e2e-ci`: the scratch e2e scripts became a committed Playwright suite (`e2e/`, 45 tests, 45/45 locally, mutation-checked) that runs in CI in both repos. CodeQL, Dependabot, least-privilege tokens and `SECURITY.md` in both repos. Testing 2.5 → 3.0 and DevOps 2.5 → 3.0 (overall 2.6 → 2.7), counting only once the CI jobs run green on GitHub. Dev-only advisories (vitest/minimatch/picomatch) are left to Dependabot; the production-dependency audit is clean. | Claude Code |
 | 2026-11-30 | Merged FE #14 (course editing). Reordering on `feature/curriculum-reorder`: transactional reorder endpoints (BE tests 201 → 208) and up/down controls (FE tests 71 → 74). Reorder e2e 8/8; editing e2e re-run 14/14. | Claude Code |
 | 2026-11-30 | Merged BE #1, #2 and FE #10, #12, #13 to `main`. BUG-11 on `feature/course-editing`: edit course details, rename sections, edit lessons and mark them free; edits send only changed fields. FE tests 66 → 71; editing e2e 14/14. | Claude Code |
 | 2026-11-28 | Phase 1 implemented on branch (BE 6 commits, FE 3 + docs). Tests: BE 64 → 125, FE 45 → 47; e2e 18/18 via prod-like headers and rewrite. | Claude Code |

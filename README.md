@@ -78,7 +78,32 @@ npm run build    # type-check (tsc -b) + production build to dist/
 npm run preview  # preview the production build
 npm run lint     # ESLint
 npm test         # Vitest unit tests (media URL safety, API client, session expiry)
+npm run e2e      # Playwright browser tests (see below)
 ```
+
+### End-to-end tests
+
+`e2e/` holds Playwright tests for the critical journeys: sign-up and instructor approval,
+cookie sessions and silent refresh, password change and reset, email verification,
+organisations and tenant isolation, invitations, and the course editor. Every spec also
+fails on any uncaught page error or Content-Security-Policy violation.
+
+They run against the **production build** served with `vercel.json`'s exact headers and
+`/api` rewrite (`e2e/support/prodlike-server.mjs`), a real backend and a real PostgreSQL
+database. Playwright starts both servers itself.
+
+Prerequisites: the backend checked out next to this repo (`../Ed-Tech-Platform-backend`,
+or set `BACKEND_DIR`) with `npm install` done, and a **disposable** PostgreSQL database.
+
+```bash
+createdb edtech_e2e
+DATABASE_URL="postgresql://localhost:5432/edtech_e2e" npm run e2e
+```
+
+Emails (verification, reset, invitations) are never sent: the backend's development mailer
+prints them to its log, and the tests follow the links from there. CI runs the suite on every
+pull request in **both** repositories, so a backend change that breaks the UI fails too; a
+failed run uploads the HTML report and traces as an artifact.
 
 See `docs/SETUP.md` for full backend + frontend setup, and `docs/ARCHITECTURE.md`,
 `docs/FLOW.md`, `docs/PRD.md` for design details.

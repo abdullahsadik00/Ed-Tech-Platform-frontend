@@ -101,6 +101,15 @@ gantt
 - **Admin review audit trail** is limited to reviewer and time on the application. A full audit log is 3.6 (Phase 2).
 - **Bundle size** is 506 KB and needs code splitting (5.3).
 
+### Phase 3a status: committed e2e + CI + supply chain, 2026-11-30 (branch `feature/e2e-ci` in both repos, awaiting review)
+
+| Item | Status | Evidence |
+|---|---|---|
+| 9.4 End-to-end tests | ✅ | FE `e2e/`: 45 Playwright tests in 4 specs (identity, tenancy, invitations, course editor). They run against the production build with `vercel.json`'s headers and rewrite, a real backend and Postgres. 45/45 locally. A mutation (editor sending all fields) was caught. |
+| E2E in CI, both directions | ✅ (pending first GitHub run) | FE `ci.yml` `e2e` job (backend `main`); BE `ci.yml` `e2e` job (frontend `main`'s suite against the PR's backend) |
+| 3.10 Supply chain | ◐ | Dependabot (npm + actions, weekly, grouped), CodeQL `security-extended` in both repos, least-privilege `GITHUB_TOKEN`, `SECURITY.md`. **Not done:** SHA-pinning third-party actions, because this session's GitHub access can't read other repositories to verify SHAs. Secret scanning, push protection and private vulnerability reporting are repository settings for the owner. |
+| 8.x Staging, DR drill | ⏳ | Needs Vercel/Neon account changes |
+
 ### Phase 2 status: item 2.8 tenancy foundation implemented 2026-11-29 (branch `feature/multi-tenancy`, awaiting review)
 
 | Part | Status | Evidence |
@@ -220,7 +229,7 @@ gantt
 | 9.1 | Regression tests for every Phase 0 fix | Lock in fixes | BE: XSS URL rejection, content gating, ban, param validation, ordering, P2002 → 409 | Prevent recurrence | Phase 0 | S |
 | 9.2 | BE coverage of the remaining endpoints | Untested code paths | Section/lesson update/delete, publish rules, pagination bounds, unpublish with enrollments | Confidence | — | S |
 | 9.3 | FE unit and component tests | Zero today | Vitest + React Testing Library + MSW: auth store, `api.ts`, `getVideoSrc`, CourseDetail enroll states, player progress | Catches UI regressions | — | M |
-| 9.4 | End-to-end tests | Core loop | Playwright: sign up → browse → enroll → watch → complete; instructor create → add lesson → publish. Run against preview deployments. | Release confidence | 8.2 | M |
+| 9.4 ✅ | End-to-end tests | Core loop | Playwright: sign up → browse → enroll → watch → complete; instructor create → add lesson → publish. Run against preview deployments. | Release confidence | 8.2 | M |
 | 9.5 | Contract tests | FE/BE drift | Generated-client compile plus OpenAPI diff in CI | Drift caught at PR | 2.4 | S |
 | 9.7 | **Tenant isolation tests** | CLAUDE.md §3 and §8 | For every tenant-owned resource: a user of org A gets 404 on org B's data (read, update, delete, list, search, export). Tampered `X-Org-Id` is refused. Multi-membership users only see the active org. Run in CI on every PR. | Proof of isolation | 2.8 | M |
 | 9.8 | Migration and rollback tests | CLAUDE.md §8 | CI applies all migrations to an empty DB and to a copy of the previous release's schema. Each migration ships with a documented rollback (down script or expand/contract plan). | Safe schema changes | 8.2 | S |
