@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Plus,
   Trash2,
+  ArrowUp,
+  ArrowDown,
   Pencil,
   ChevronDown,
   ChevronRight,
@@ -28,8 +30,11 @@ import {
   useDeleteSubSection,
   usePublishCourse,
   useUpdateCourse,
+  useReorderSections,
+  useReorderLessons,
 } from '@/hooks/queries/use-courses';
 import { changedFields } from '@/lib/changes';
+import { moveItem } from '@/lib/reorder';
 import type { ContentType, Course, Section, SubSection } from '@/types/course';
 import { CourseDetailsForm } from './CourseDetailsForm';
 import { courseToDetails, type CourseDetailsValues } from './course-details';
@@ -38,6 +43,31 @@ import { courseToDetails, type CourseDetailsValues } from './course-details';
 // and fade in on hover on larger screens.
 const rowAction =
   'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity';
+
+interface MoveButtonsProps {
+  label: string;
+  onMove: (delta: -1 | 1) => void;
+  canUp: boolean;
+  canDown: boolean;
+  disabled: boolean;
+  size?: 'sm' | 'xs';
+}
+
+/** Up/down buttons for moving a section or lesson one place. */
+function MoveButtons({ label, onMove, canUp, canDown, disabled, size = 'sm' }: MoveButtonsProps) {
+  const icon = size === 'sm' ? 'h-3.5 w-3.5' : 'h-3 w-3';
+  const cls = `p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent ${rowAction}`;
+  return (
+    <span className="flex items-center">
+      <button type="button" className={cls} onClick={() => onMove(-1)} disabled={disabled || !canUp} aria-label={`Move ${label} up`}>
+        <ArrowUp className={icon} />
+      </button>
+      <button type="button" className={cls} onClick={() => onMove(1)} disabled={disabled || !canDown} aria-label={`Move ${label} down`}>
+        <ArrowDown className={icon} />
+      </button>
+    </span>
+  );
+}
 
 interface SectionTitleFormProps {
   initial?: string;
@@ -191,9 +221,14 @@ function LessonForm({ initial, submitLabel, isPending, onSubmit, onCancel }: Les
 interface SectionItemProps {
   section: Section;
   courseId: number;
+  /** Move this section up (-1) or down (+1) among the course's sections. */
+  onMove: (delta: -1 | 1) => void;
+  canUp: boolean;
+  canDown: boolean;
+  moving: boolean;
 }
 
-function SectionItem({ section, courseId }: SectionItemProps) {
+function SectionItem({ section, courseId, onMove, canUp, canDown, moving }: SectionItemProps) {
   const [expanded, setExpanded] = useState(true);
   const [renaming, setRenaming] = useState(false);
   const [addingLesson, setAddingLesson] = useState(false);
@@ -203,7 +238,13 @@ function SectionItem({ section, courseId }: SectionItemProps) {
   const { mutate: createSubSection, isPending: addingPending } = useCreateSubSection();
   const { mutate: updateSubSection, isPending: lessonSaving } = useUpdateSubSection();
   const { mutate: deleteSubSection } = useDeleteSubSection();
+  const { mutate: reorderLessons, isPending: movingLesson } = useReorderLessons();
   const onError = (err: Error) => toast.error(err.message);
+
+  function handleMoveLesson(index: number, delta: -1 | 1) {
+    const ids = moveItem(section.subSections.map((l) => l.id), index, delta);
+    if (ids) reorderLessons({ sectionId: section.id, courseId, ids }, { onError });
+  }
 
   function handleRename(title: string) {
     if (title === section.title) return setRenaming(false);
@@ -292,6 +333,13 @@ function SectionItem({ section, courseId }: SectionItemProps) {
                 {section.subSections.length} lesson{section.subSections.length !== 1 ? 's' : ''}
               </span>
             </button>
+            <MoveButtons
+              label={`section ${section.title}`}
+              onMove={onMove}
+              canUp={canUp}
+              canDown={canDown}
+              disabled={moving}
+            />
             <Button
               variant="ghost"
               size="sm"
@@ -320,7 +368,7 @@ function SectionItem({ section, courseId }: SectionItemProps) {
           {section.subSections.length === 0 && !addingLesson && (
             <p className="text-xs text-gray-400 py-1">No lessons yet.</p>
           )}
-          {section.subSections.map((ss) =>
+          {section.subSections.map((ss, index) =>
             editingLessonId === ss.id ? (
               <LessonForm
                 key={ss.id}
@@ -339,6 +387,14 @@ function SectionItem({ section, courseId }: SectionItemProps) {
                 <Play className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
                 <span className="flex-1 text-sm text-gray-700 truncate">{ss.title}</span>
                 <span className="text-xs text-gray-400">{ss.duration}m</span>
+                <MoveButtons
+                  label={`lesson ${ss.title}`}
+                  onMove={(delta) => handleMoveLesson(index, delta)}
+                  canUp={index > 0}
+                  canDown={index < section.subSections.length - 1}
+                  disabled={movingLesson}
+                  size="xs"
+                />
                 {ss.isFree ? (
                   <Globe className="h-3 w-3 text-blue-500" aria-label="Free preview" />
                 ) : (
@@ -424,6 +480,7 @@ export default function CourseEditor() {
   const { data: courseData, isLoading } = useCourse(courseId);
   const { mutate: publishCourse, isPending: publishing } = usePublishCourse();
   const { mutate: createSection, isPending: creatingSection } = useCreateSection();
+  const { mutate: reorderSections, isPending: movingSection } = useReorderSections();
 
   const course = courseData?.data;
   const sections = course?.sections ?? [];
@@ -437,6 +494,11 @@ export default function CourseEditor() {
       },
       onError: (err: Error) => toast.error(err.message),
     });
+  }
+
+  function handleMoveSection(index: number, delta: -1 | 1) {
+    const ids = moveItem(sections.map((s) => s.id), index, delta);
+    if (ids) reorderSections({ courseId, ids }, { onError: (err: Error) => toast.error(err.message) });
   }
 
   function handleAddSection(title: string) {
@@ -535,8 +597,16 @@ export default function CourseEditor() {
           </div>
         )}
 
-        {sections.map((section) => (
-          <SectionItem key={section.id} section={section} courseId={courseId} />
+        {sections.map((section, index) => (
+          <SectionItem
+            key={section.id}
+            section={section}
+            courseId={courseId}
+            onMove={(delta) => handleMoveSection(index, delta)}
+            canUp={index > 0}
+            canDown={index < sections.length - 1}
+            moving={movingSection}
+          />
         ))}
 
         {addingSection ? (

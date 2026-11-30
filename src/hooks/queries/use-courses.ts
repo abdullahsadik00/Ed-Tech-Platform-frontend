@@ -196,3 +196,29 @@ export function useUpdateSubSection() {
     },
   });
 }
+
+type OrderRow = { id: number; order: number };
+
+/** Sends every section id of the course in the new order (applied in one transaction). */
+export function useReorderSections() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ courseId, ids }: { courseId: number; ids: number[] }) =>
+      api.put<ApiResponse<OrderRow[]>>(`/api/courses/${courseId}/sections/order`, { ids }),
+    onSettled: (_data, _err, { courseId }) => {
+      queryClient.invalidateQueries({ queryKey: courseKeys.detail(courseId) });
+    },
+  });
+}
+
+/** Sends every lesson id of the section in the new order (applied in one transaction). */
+export function useReorderLessons() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ sectionId, ids }: { sectionId: number; courseId: number; ids: number[] }) =>
+      api.put<ApiResponse<OrderRow[]>>(`/api/sections/${sectionId}/subsections/order`, { ids }),
+    onSettled: (_data, _err, { courseId }) => {
+      queryClient.invalidateQueries({ queryKey: courseKeys.detail(courseId) });
+    },
+  });
+}
