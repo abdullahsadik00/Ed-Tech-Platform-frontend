@@ -162,3 +162,37 @@ export function useDeleteSubSection() {
     },
   });
 }
+
+export function useUpdateSection() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      sectionId,
+      data,
+    }: {
+      sectionId: number;
+      courseId: number;
+      data: Record<string, unknown>;
+    }) => api.put<ApiResponse<Section>>(`/api/sections/${sectionId}`, data),
+    onSuccess: (_data, { courseId }) => {
+      queryClient.invalidateQueries({ queryKey: courseKeys.detail(courseId) });
+    },
+  });
+}
+
+export function useUpdateSubSection() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      subSectionId,
+      data,
+    }: {
+      subSectionId: number;
+      courseId: number;
+      data: Record<string, unknown>;
+    }) => api.put<ApiResponse<SubSection>>(`/api/subsections/${subSectionId}`, data),
+    onSuccess: (_data, { courseId }) => {
+      queryClient.invalidateQueries({ queryKey: courseKeys.detail(courseId) });
+    },
+  });
+}

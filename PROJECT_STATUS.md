@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-28 (after Phase 1) · **Branch:** `feature/enterprise-hardening` in both repos, **not yet merged or deployed**
+**Last updated:** 2026-11-30 · **Merged to `main` (deploying):** Phase 0, Phase 1 and Phase 2 multi-tenancy in both repos, and the landing page. **On branch:** `feature/course-editing` (BUG-11).
 **Stage:** B2C learning-loop MVP with production-grade identity. **Not multi-tenant yet.**
 **Standards:** `CLAUDE.md` (both repos). **Full assessment:** `docs/audit/`, `docs/ENTERPRISE_READINESS.md`, `docs/ENTERPRISE_ROADMAP.md`.
 
@@ -79,7 +79,7 @@ Stacked on `feature/enterprise-hardening`; open its PR after that one is merged.
 |---|---|---|
 | SEC-20 | Tenant isolation: two independent layers (service + DB-client guard) on `feature/multi-tenancy` | Closed on branch |
 | BUG-09 | Settings: profile, address, payment, bank and notifications tabs are still UI-only (password tab now works) | High |
-| BUG-11 | No edit UI for course, section or lesson (API exists) | High |
+| BUG-11 | Edit UI for course details, sections and lessons (incl. free preview): done on `feature/course-editing`. Reordering still needs a transactional reorder endpoint. | Closed on branch |
 | SEC-13 | Audit log: done on `feature/multi-tenancy` | Closed on branch |
 | SEC-17 | Privacy baseline (retention, export/delete, consent; minors in scope) | Medium → High before real users |
 | BUG-05/06 | Stale progress %; unpublishing locks enrolled learners out | Medium |
@@ -102,6 +102,7 @@ Students ~50% · Teachers ~35% · Platform admins ~25% · Parents 0% · Institut
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-11-30 | Merged BE #1, #2 and FE #10, #12, #13 to `main`. BUG-11 on `feature/course-editing`: edit course details, rename sections, edit lessons and mark them free; edits send only changed fields. FE tests 66 → 71; editing e2e 14/14. | Claude Code |
 | 2026-11-28 | Phase 1 implemented on branch (BE 6 commits, FE 3 + docs). Tests: BE 64 → 125, FE 45 → 47; e2e 18/18 via prod-like headers and rewrite. | Claude Code |
 | 2026-11-28 | Phase 0 implemented on branch: 9 roadmap items plus 1 pre-existing enroll bug. Tests: BE 22 → 64, FE 0 → 45, e2e 15/15. | Claude Code |
 | 2026-11-28 | Read-only enterprise assessment; audit docs, roadmap and readiness scores added; CLAUDE.md adopted. No application code changed. | Claude Code |
