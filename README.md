@@ -83,3 +83,15 @@ npm test         # Vitest unit tests (media URL safety, API client, session expi
 See `docs/SETUP.md` for full backend + frontend setup, and `docs/ARCHITECTURE.md`,
 `docs/FLOW.md`, `docs/PRD.md` for design details.
 Current status, audit findings and roadmap: `PROJECT_STATUS.md`, `docs/audit/`, `docs/ENTERPRISE_ROADMAP.md`.
+
+## Contributing
+
+Bug reports, feature ideas, docs fixes and pull requests are welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); bugs and
+feature requests use the issue forms in this repository.
+
+The landing page (`/`) is built from real product data: screenshots of the running app and
+live repository numbers from the public GitHub API. Repository links live in one place:
+`src/config/site.ts`.
+
+No licence has been chosen for the project yet.
