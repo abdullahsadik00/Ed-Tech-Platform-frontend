@@ -13,6 +13,7 @@ import { StudentMenu } from '@/components/dashboard/menu/StudentMenu';
 import { TeacherMenu } from '@/components/dashboard/menu/TeacherMenu';
 import { AdminMenu } from '@/components/dashboard/menu/AdminMenu';
 import { useAuth } from '@/hooks/use-auth';
+import { useEffectiveRole } from '@/hooks/use-effective-role';
 import { api, ApiError } from '@/lib/api';
 
 /** Prompts users who haven't confirmed their email yet, with a way to get a new link. */
@@ -43,9 +44,10 @@ function VerifyEmailBanner() {
 
 const DashboardLayout = () => {
   const { user } = useAuth();
+  const role = useEffectiveRole();
 
   const renderMenu = () => {
-    switch (user?.role) {
+    switch (role) {
       case 'admin':
         return <AdminMenu />;
       case 'teacher':
@@ -62,7 +64,7 @@ const DashboardLayout = () => {
           <SidebarHeader className="border-b px-4 py-3">
             <h2 className="text-xl font-bold">EdTech</h2>
             {user && (
-              <p className="text-xs text-muted-foreground capitalize">{user.role}</p>
+              <p className="text-xs text-muted-foreground capitalize">{role}</p>
             )}
           </SidebarHeader>
 

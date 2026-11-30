@@ -9,7 +9,8 @@ export function homeFor(role: UserRole | undefined): string {
 
 // Areas each role may be sent back to after login. Shared pages (catalog, course
 // detail, player) are open to every signed-in user.
-const SHARED = ['/courses', '/learn'];
+// /invite: returning to an invitation after signing in to accept it.
+const SHARED = ['/courses', '/learn', '/invite'];
 const AREAS: Record<UserRole, string[]> = {
   student: ['/student', ...SHARED],
   parent: ['/student', ...SHARED],

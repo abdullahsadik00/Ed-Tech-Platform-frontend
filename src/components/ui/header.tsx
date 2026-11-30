@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import { Input } from "./input";
+import { OrgSwitcher } from "@/components/org/OrgSwitcher";
 import { Button } from "./button";
 
 function initials(name: string | undefined) {
@@ -40,6 +41,7 @@ export function Header() {
 
         <div className="flex flex-1 items-center justify-between">
           <div className="flex items-center gap-4">
+            <OrgSwitcher />
             <form className="relative hidden md:flex bg-[#f3f4fa] focus:outline-none" role="search">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground " color="#8c8c8c" aria-hidden="true" />
               <Input

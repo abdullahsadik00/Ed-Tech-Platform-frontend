@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { useMyEnrollments } from '@/hooks/queries/use-enrollment';
 import { useInstructorCourses } from '@/hooks/queries/use-courses';
-import { useAuth } from '@/hooks/use-auth';
+import { useEffectiveRole } from '@/hooks/use-effective-role';
 
 function StudentCourses() {
   const { data, isLoading } = useMyEnrollments();
@@ -211,8 +211,8 @@ function InstructorCourses() {
 }
 
 export function Courses() {
-  const { user } = useAuth();
-  const isInstructor = user?.role === 'teacher' || user?.role === 'admin';
+  const role = useEffectiveRole();
+  const isInstructor = role === 'teacher' || role === 'admin';
 
   return (
     <div className="max-w-6xl mx-auto">

@@ -92,7 +92,7 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 - **Where.** FE `vercel.json` (no `headers`).
 - **Fix.** Add `Content-Security-Policy` (see SEC-01), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `frame-ancestors 'none'`. Start in `Content-Security-Policy-Report-Only` for a week.
 
-### SEC-13: No audit trail or security logging (Medium). OWASP A09; ISO 27001 A.8.15/A.8.16; SOC 2 CC7.2
+### SEC-13: No audit trail or security logging (Medium). **Status 2026-11-29: closed on `feature/multi-tenancy`** (append-only audit log, structured request logs with redaction). OWASP A09; ISO 27001 A.8.15/A.8.16; SOC 2 CC7.2
 - No request logging, request IDs, or record of who changed which course or role. Errors go to `console.error` only. No alerting.
 - **Fix.** `pino-http` with request IDs and redaction (Authorization, password, token). Sentry on FE and BE. An append-only `AuditLog` table (`actorId, action, entity, entityId, before, after, ip, at`) written from the service layer for auth events, role changes, publish/unpublish, deletes, enrollments and payments.
 
@@ -118,7 +118,7 @@ Audit date 2026-11-28 · backend `4e28df2` · frontend `032de1e`
 - No email verification (`isEmailVerified` unused), no password reset, no change-password, no MFA. Minimum password length is 6.
 - **Fix.** Minimum length 10, check against breached passwords (k-anonymity HIBP API). Hashed single-use reset and verify tokens with expiry; the current schema stores them as plaintext unique columns (`User.token`, `resetPasswordToken`, `emailVerificationToken`), so hash them when implementing. Optional TOTP MFA for instructors and admins. Consider bcrypt cost 12, or argon2id.
 
-### SEC-20: No tenant isolation model (High for B2B)
+### SEC-20: No tenant isolation model (High for B2B). **Status 2026-11-29: closed at the application layer on `feature/multi-tenancy`** (verified membership context, central scoping, 34 isolation tests). Postgres RLS as a second layer is the remaining follow-up.
 - **Where.** BE `prisma/schema.prisma` has no organisation or tenant key. Controllers query globally.
 - **Why it matters now.** CLAUDE.md commits the product to institutions, parents and corporate customers. The first org-scoped feature built on the current data-access pattern would rely on hand-written `where` clauses in each controller. One missed clause means cross-tenant exposure of student and minors' data (OWASP API1 BOLA at tenant level).
 - **Fix.** Tenancy foundation (roadmap 2.8, RECOMMENDED_ARCHITECTURE.md §5a):

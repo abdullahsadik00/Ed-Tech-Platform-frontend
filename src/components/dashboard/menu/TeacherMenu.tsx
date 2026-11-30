@@ -1,4 +1,5 @@
-import { BookOpen, LayoutDashboard, Users, ClipboardList, Calendar, Plus } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Users, ClipboardList, Calendar, Plus, UserCog } from 'lucide-react';
+import { useOrg } from '@/hooks/use-org';
 import { NavLink } from 'react-router-dom';
 import { SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 
@@ -11,10 +12,15 @@ const menuItems = [
   { to: '/teacher/schedule',     end: false, icon: Calendar,        label: 'Schedule' },
 ];
 
+// Shown to owners and admins of the active organisation.
+const orgAdminItems = [{ to: '/teacher/members', end: false, icon: UserCog, label: 'Members' }];
+
 export function TeacherMenu() {
+  const role = useOrg((s) => s.active?.role);
+  const items = role === 'ORG_OWNER' || role === 'ORG_ADMIN' ? [...menuItems, ...orgAdminItems] : menuItems;
   return (
     <>
-      {menuItems.map(({ to, end, icon: Icon, label }) => (
+      {items.map(({ to, end, icon: Icon, label }) => (
         <SidebarMenuItem key={to}>
           <NavLink to={to} end={end}>
             {({ isActive }) => (

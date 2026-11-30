@@ -7,6 +7,7 @@ import SignupPage from '@/pages/auth/Signup';
 import ForgotPasswordPage from '@/pages/auth/ForgotPassword';
 import ResetPasswordPage from '@/pages/auth/ResetPassword';
 import VerifyEmailPage from '@/pages/auth/VerifyEmail';
+import AcceptInvitePage from '@/pages/invite/AcceptInvite';
 import Unauthorized from '@/pages/Unauthorized';
 import CourseListing from '@/pages/courses/CourseListing';
 import CourseDetail from '@/pages/courses/CourseDetail';
@@ -15,6 +16,8 @@ import CourseEditor from '@/pages/instructor/CourseEditor';
 import CoursePlayer from '@/pages/learn/CoursePlayer';
 import ApplyToTeach from '@/pages/teach/ApplyToTeach';
 import AdminApplications from '@/pages/admin/AdminApplications';
+import AdminOrganizations from '@/pages/admin/AdminOrganizations';
+import OrgMembers from '@/pages/org/OrgMembers';
 import { ProtectedRoute } from './protectedRoute';
 import { ComingSoon } from './ComingSoon';
 import DashboardLayout from '@/pages/dashboard/DashboardLayout';
@@ -33,6 +36,7 @@ export const routes = createRoutesFromElements(
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="/reset-password" element={<ResetPasswordPage />} />
     <Route path="/verify-email" element={<VerifyEmailPage />} />
+    <Route path="/invite" element={<AcceptInvitePage />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
     <Route path="/courses" element={<CourseListing />} />
     <Route path="/courses/:id" element={<CourseDetail />} />
@@ -68,11 +72,14 @@ export const routes = createRoutesFromElements(
           <Route path="assignments" element={<ComingSoon label="Assignments" />} />
           <Route path="schedule" element={<ComingSoon label="Schedule" />} />
           <Route path="students" element={<ComingSoon label="Students" />} />
+          {/* Org owners/admins; the API enforces the org role */}
+          <Route path="members" element={<OrgMembers />} />
         </Route>
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
         <Route path="/admin" element={<AdminApplications />} />
+        <Route path="/admin/organizations" element={<AdminOrganizations />} />
       </Route>
     </Route>
   </Route>
