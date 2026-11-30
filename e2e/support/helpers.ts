@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { expect, request, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, request, type APIRequestContext, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { LEGAL_VERSION } from '../../src/config/legal';
 
 export const FE = process.env.E2E_BASE_URL ?? 'http://localhost:4180';
@@ -19,6 +19,18 @@ let ipCounter = 0;
 const nextIp = () => `10.${70 + (Date.now() % 50)}.${Math.floor(ipCounter / 250) % 250}.${(ipCounter++ % 250) + 1}`;
 
 export type ApiUser = { email: string; api: APIRequestContext };
+
+/**
+ * A browser context for one simulated person. Its API calls carry their own client
+ * address (via X-Forwarded-For, which the test server passes on), so the backend's
+ * per-IP limits see separate people, as in production, instead of one shared 127.0.0.1.
+ */
+export async function newUserContext(browser: Browser, options: Parameters<Browser['newContext']>[0] = {}): Promise<BrowserContext> {
+  const ctx = await browser.newContext(options);
+  const ip = nextIp();
+  await ctx.route(`${FE}/api/**`, (route) => route.continue({ headers: { ...route.request().headers(), 'x-forwarded-for': ip } }));
+  return ctx;
+}
 
 async function apiContext() {
   return request.newContext({ baseURL: FE, extraHTTPHeaders: { Origin: FE, 'X-Forwarded-For': nextIp() } });

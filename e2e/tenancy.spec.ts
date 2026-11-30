@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { apiSignUp, login, newAdmin, switchOrg, uniqueEmail, watchErrors, type ApiUser } from './support/helpers';
+import { apiSignUp, login, newAdmin, switchOrg, uniqueEmail, watchErrors, type ApiUser, newUserContext } from './support/helpers';
 
 // Multi-tenancy: an admin creates an organisation, its owner adds members, a teacher
 // publishes a private course, and isolation holds for members, the marketplace,
@@ -17,7 +17,7 @@ let courseId: number;
 let orgId: number;
 
 async function signedIn(browser: Browser, user: ApiUser, label: string) {
-  const page = watchErrors(await (await browser.newContext()).newPage(), errors, label);
+  const page = watchErrors(await (await newUserContext(browser)).newPage(), errors, label);
   await login(page, user.email);
   await page.waitForURL(/\/(student|teacher|admin)/);
   return page;

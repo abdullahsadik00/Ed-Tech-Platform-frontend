@@ -1,6 +1,6 @@
 # Project Status
 
-**Last updated:** 2026-11-30 · **Merged to `main` (deploying):** Phase 0, Phase 1 and Phase 2 multi-tenancy in both repos, and the landing page. Course editing and reordering merged (FE #14, #15, BE #3). **On branch:** `feature/e2e-ci` in both repos (Phase 3a).
+**Last updated:** 2026-11-30 · **Merged to `main` (deploying):** Phase 0, Phase 1 and Phase 2 multi-tenancy in both repos, and the landing page. Course editing and reordering merged (FE #14, #15, BE #3). E2E in CI merged (FE #16, BE #4). Privacy baseline: legal pages (FE #17) and API (BE #11) merged; **on branch:** `feature/settings-privacy` (Settings).
 **Stage:** B2C learning-loop MVP with production-grade identity. **Not multi-tenant yet.**
 **Standards:** `CLAUDE.md` (both repos). **Full assessment:** `docs/audit/`, `docs/ENTERPRISE_READINESS.md`, `docs/ENTERPRISE_ROADMAP.md`.
 
@@ -79,10 +79,10 @@ Stacked on `feature/enterprise-hardening`; open its PR after that one is merged.
 | ID | Issue | Severity |
 |---|---|---|
 | SEC-20 | Tenant isolation: two independent layers (service + DB-client guard) on `feature/multi-tenancy` | Closed on branch |
-| BUG-09 | Settings: profile, address, payment, bank and notifications tabs are still UI-only (password tab now works) | High |
+| BUG-09 | Settings: Profile now saves (name, bio, avatar link). Address, Payment, Bank and Notifications are hidden until there's a real implementation (`feature/settings-privacy`). | Closed on branch |
 | BUG-11 | Course, section and lesson editing (merged, FE #14) and reordering (`feature/curriculum-reorder`) | Closed |
 | SEC-13 | Audit log: done on `feature/multi-tenancy` | Closed on branch |
-| SEC-17 | Privacy baseline (retention, export/delete, consent; minors in scope) | Medium → High before real users |
+| SEC-17 | Privacy baseline: draft policy and terms, consent recorded at signup, data export, account deletion (anonymising), retention 90/365/30 days. **Remaining:** legal review of the texts, a privacy contact address, verifiable parental consent and guardian links for minors. | Medium (was High) |
 | BUG-05/06 | Stale progress %; unpublishing locks enrolled learners out | Medium |
 | Demo | Visitors share the demo accounts and can change their passwords (resets on the next deploy with `DEMO_MODE`) | Low (demo only) |
 | Bundle | Main JS chunk 506 KB; needs route-level code splitting (5.3) | Medium |
@@ -103,6 +103,7 @@ Students ~50% · Teachers ~35% · Platform admins ~25% · Parents 0% · Institut
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-11-30 | Privacy baseline (SEC-17). FE #17 merged: draft privacy and terms pages, consent at signup. BE #11 merged: consent recorded, profile, export, anonymising deletion, retention. `feature/settings-privacy`: real Profile tab, Privacy tab (download and delete), fake tabs hidden (BUG-09). E2E 45 → 57 (legal 5, privacy 7). | Claude Code |
 | 2026-11-30 | Phase 3a on `feature/e2e-ci`: the scratch e2e scripts became a committed Playwright suite (`e2e/`, 45 tests, 45/45 locally, mutation-checked) that runs in CI in both repos. CodeQL, Dependabot, least-privilege tokens and `SECURITY.md` in both repos. Testing 2.5 → 3.0 and DevOps 2.5 → 3.0 (overall 2.6 → 2.7), counting only once the CI jobs run green on GitHub. Dev-only advisories (vitest/minimatch/picomatch) are left to Dependabot; the production-dependency audit is clean. | Claude Code |
 | 2026-11-30 | Merged FE #14 (course editing). Reordering on `feature/curriculum-reorder`: transactional reorder endpoints (BE tests 201 → 208) and up/down controls (FE tests 71 → 74). Reorder e2e 8/8; editing e2e re-run 14/14. | Claude Code |
 | 2026-11-30 | Merged BE #1, #2 and FE #10, #12, #13 to `main`. BUG-11 on `feature/course-editing`: edit course details, rename sections, edit lessons and mark them free; edits send only changed fields. FE tests 66 → 71; editing e2e 14/14. | Claude Code |
