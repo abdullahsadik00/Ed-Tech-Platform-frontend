@@ -1,5 +1,4 @@
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -7,7 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
 // /api rewrite, talking to a real backend and Postgres. See README "End-to-end tests".
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.env.BACKEND_DIR ??= path.resolve(root, '../Ed-Tech-Platform-backend');
-process.env.E2E_BACKEND_LOG ??= path.join(os.tmpdir(), 'edtech-e2e-backend.log');
+// Inside the repo (git-ignored), not a predictable name in the shared temp folder.
+process.env.E2E_BACKEND_LOG ??= path.join(root, '.e2e', 'backend.log');
 process.env.E2E_BASE_URL ??= 'http://localhost:4180';
 // Prisma migrations use the direct URL; for a local test database it's the same one.
 if (process.env.DATABASE_URL) process.env.DATABASE_URL_UNPOOLED ??= process.env.DATABASE_URL;

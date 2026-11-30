@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 
 const dir = process.env.BACKEND_DIR;
 const logFile = process.env.E2E_BACKEND_LOG;
@@ -23,7 +24,8 @@ const env = {
 delete env.RESEND_API_KEY; // emails go to the log, never to a provider
 delete env.DEMO_MODE;
 
-const log = fs.createWriteStream(logFile, { flags: 'w' });
+fs.mkdirSync(path.dirname(logFile), { recursive: true, mode: 0o700 });
+const log = fs.createWriteStream(logFile, { flags: 'w', mode: 0o600 });
 const child = spawn('npx', ['ts-node', 'src/index.ts'], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
 for (const stream of [child.stdout, child.stderr]) {
   stream.on('data', (chunk) => { process.stdout.write(chunk); log.write(chunk); });
