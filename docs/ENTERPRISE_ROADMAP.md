@@ -155,7 +155,7 @@ gantt
 | 3.5 | **SPA security headers + CSP** (SEC-11) | Defence in depth | `vercel.json` `headers`; CSP report-only, then enforce | Blocks injected scripts | 1.1 | S | Phase 0/1 |
 | 3.6 | **Audit log** (SEC-13) | Forensics, SOC 2 | `AuditLog` table written by services for auth, role, publish, delete, enroll and payment events | Compliance evidence | 2.1 | M | Phase 2 |
 | 3.7 | **Enumeration fixes** (SEC-08), token transport (SEC-06), JWT hardening (SEC-19) | Hygiene | Generic responses, dummy compare, Bearer/cookie only, `algorithms: ['HS256']`, secret length check | Smaller attack surface | — | S | Phase 1 |
-| 3.8 | **Privacy baseline** (SEC-17) | DPDP / GDPR | Privacy policy and terms; consent at signup; data export and account deletion endpoints; LoginHistory retention (e.g. 90 days); remove bank/card UI until there's a compliant provider flow | Legal readiness | TD-06 | M | Phase 2 |
+| 3.8 ◐ | **Privacy baseline** (SEC-17). Done 2026-11-30: draft policy and terms, consent recorded, export, anonymising deletion, retention, fake payment/bank tabs hidden. Open: legal review, privacy contact, verifiable parental consent. | DPDP / GDPR | Privacy policy and terms; consent at signup; data export and account deletion endpoints; LoginHistory retention (e.g. 90 days); remove bank/card UI until there's a compliant provider flow | Legal readiness | TD-06 | M | Phase 2 |
 | 3.9 | **Admin MFA (TOTP)** | Privileged accounts | `otplib`; enforce for ADMIN/MODERATOR | Stops admin takeover | 3.1 | M | Phase 4 |
 | 3.10 | **Supply chain** | A08 | Dependabot, SHA-pinned actions, secret scanning and push protection, CodeQL | Continuous assurance | — | S | Phase 3 |
 

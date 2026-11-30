@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { PASSWORD, apiSignUp, emailLink, login, newAdmin, switchOrg, uniqueEmail, watchErrors, type ApiUser } from './support/helpers';
+import { PASSWORD, apiSignUp, emailLink, login, newAdmin, switchOrg, uniqueEmail, watchErrors, type ApiUser, newUserContext } from './support/helpers';
 
 // Email invitations: an owner invites someone without an account; only the invited
 // address can accept; the link is single use; the audit log records it.
@@ -15,7 +15,7 @@ let ownerPage: Page, invitee: Page;
 let link: string;
 
 async function pageFor(browser: Browser, label: string) {
-  return watchErrors(await (await browser.newContext()).newPage(), errors, label);
+  return watchErrors(await (await newUserContext(browser)).newPage(), errors, label);
 }
 
 test.beforeAll(async () => {

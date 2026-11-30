@@ -1,7 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import {
-  PASSWORD, apiLogin, apiSignUp, emailLink, grantAdmin, login, logout, makeInstructor, publishedCourse, uniqueEmail, watchErrors,
-} from './support/helpers';
+  PASSWORD, apiLogin, apiSignUp, emailLink, grantAdmin, login, logout, makeInstructor, publishedCourse, uniqueEmail, watchErrors, newUserContext } from './support/helpers';
 
 // Identity: headers, cookie sessions, sign-up with an instructor application, email
 // verification, silent refresh, password change and reset, logout revocation, admin
@@ -16,7 +15,7 @@ let ctx: BrowserContext;
 let page: Page;
 
 test.beforeAll(async ({ browser }) => {
-  ctx = await browser.newContext();
+  ctx = await newUserContext(browser);
   page = watchErrors(await ctx.newPage(), errors);
 });
 test.afterAll(() => ctx.close());

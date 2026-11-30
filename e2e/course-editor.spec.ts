@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page, type Request } from '@playwright/test';
-import { apiSignUp, login, makeInstructor, watchErrors, type ApiUser } from './support/helpers';
+import { apiSignUp, login, makeInstructor, watchErrors, type ApiUser, newUserContext } from './support/helpers';
 
 // Course editor (BUG-11): create, edit details, rename sections, edit lessons and
 // make them free, reorder sections and lessons; with keyboard, mobile and stale-list cases.
@@ -18,7 +18,7 @@ const sectionTitles = () => page.getByTestId('section').locator('span.font-mediu
 
 test.beforeAll(async ({ browser }) => {
   teacher = await makeInstructor(await apiSignUp('Edith'));
-  ctx = await browser.newContext();
+  ctx = await newUserContext(browser);
   page = watchErrors(await ctx.newPage(), errors);
   page.on('request', (r: Request) => {
     if (r.method() === 'PUT') puts.push({ url: new URL(r.url()).pathname, body: r.postDataJSON() });
@@ -146,7 +146,7 @@ test('a reorder based on a stale list is refused and the editor refreshes', asyn
 });
 
 test('on a phone, row actions are visible without hover and nothing overflows', async ({ browser }) => {
-  const phone = await browser.newContext({ viewport: { width: 375, height: 800 }, storageState: await ctx.storageState() });
+  const phone = await newUserContext(browser, { viewport: { width: 375, height: 800 }, storageState: await ctx.storageState() });
   const p = watchErrors(await phone.newPage(), errors, 'phone');
   await p.goto(`/teacher/courses/${courseId}/edit`);
   await expect(p.getByRole('button', { name: 'Edit lesson Echo' })).toHaveCSS('opacity', '1');

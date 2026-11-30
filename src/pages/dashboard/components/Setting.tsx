@@ -1,23 +1,21 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, MapPin, CreditCard, Lock, Bell, Building2 } from 'lucide-react';
+import { User, Lock, ShieldCheck } from 'lucide-react';
 import Profile from './Profile';
-import Address from './Address';
 import PasswordUpdate from './PasswordUpdate';
-import Notification from './Notification';
-import BankInformation from './BankInformation';
-import PaymentMethod from './PaymentMethod';
+import PrivacySettings from './PrivacySettings';
+
+// Address, Payment Methods, Notifications and Bank Information are hidden: they looked
+// real but saved nothing, and collecting payment or bank details needs a compliant
+// payment provider first (BUG-09, SEC-17). Their components remain in this folder.
 
 const Setting = () => {
   const [index, setIndex] = useState(0);
 
   const menuItems = [
     { icon: User, text: 'Profile' },
-    { icon: MapPin, text: 'Address' },
-    { icon: CreditCard, text: 'Payment Methods' },
     { icon: Lock, text: 'Update Password' },
-    { icon: Bell, text: 'Notifications' },
-    { icon: Building2, text: 'Bank Information' },
+    { icon: ShieldCheck, text: 'Privacy' },
   ];
 
   return (
@@ -39,6 +37,7 @@ const Setting = () => {
               {menuItems.map((item, idx) => (
                 <motion.button
                   key={idx}
+                  aria-current={index === idx ? 'page' : undefined}
                   whileHover={{ scale: 1, x: 5 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setIndex(idx)}
@@ -63,11 +62,8 @@ const Setting = () => {
           <div className="flex-1">
             <AnimatePresence mode="wait">
               {index === 0 && <Profile />}
-              {index === 1 && <Address />}
-              {index === 2 && <PaymentMethod />}
-              {index === 3 && <PasswordUpdate />}
-              {index === 4 && <Notification />}
-              {index === 5 && <BankInformation />}
+              {index === 1 && <PasswordUpdate />}
+              {index === 2 && <PrivacySettings />}
             </AnimatePresence>
           </div>
         </div>
