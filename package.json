@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test -c e2e",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -52,6 +53,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.21.0",
+    "@playwright/test": "1.63.0",
     "@shadcn/ui": "^0.0.4",
     "@types/node": "^22.14.0",
     "@types/react": "^19.1.2",

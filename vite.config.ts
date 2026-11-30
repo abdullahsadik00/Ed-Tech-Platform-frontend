@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path';
 import react from '@vitejs/plugin-react';
@@ -34,4 +35,6 @@ export default defineConfig({
     },
   },
   base: '/', // Ensure base path is set correctly
+  // Unit tests only; the browser tests in e2e/ run with Playwright (npm run e2e).
+  test: { exclude: ['**/node_modules/**', 'dist/**', 'e2e/**'] },
 });
