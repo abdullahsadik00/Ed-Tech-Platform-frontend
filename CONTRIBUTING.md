@@ -19,8 +19,8 @@ project works to are in [CLAUDE.md](CLAUDE.md), and the current state and priori
 - **Fix something.** Issues labelled `good first issue` are a good start. Comment on the issue before you begin, so work isn't duplicated.
 - **Improve the docs.** Setup notes, architecture and the API reference are all Markdown in `docs/` (both repos).
 
-Please **don't** report security problems in public issues. Contact the maintainer privately via
-[GitHub](https://github.com/abdullahsadik00) instead.
+Please **don't** report security problems in public issues. Report them privately as described in
+[SECURITY.md](SECURITY.md).
 
 ## Running it locally
 
@@ -73,6 +73,15 @@ DATABASE_URL="postgresql://localhost:5432/edtech_test" npm test   # integration 
 ```
 
 The backend tests reset the database they run against, so always point them at a disposable one.
+
+**End-to-end (frontend repo, Playwright):** with both repositories checked out side by side and
+a disposable database:
+
+```bash
+DATABASE_URL="postgresql://localhost:5432/edtech_e2e" npm run e2e
+```
+
+CI runs these on every pull request in both repositories (see README, "End-to-end tests").
 
 ### Commit messages
 

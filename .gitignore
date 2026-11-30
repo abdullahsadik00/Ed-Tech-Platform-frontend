@@ -25,3 +25,8 @@ dist-ssr
 .qodo
 .vercel
 .env*.local
+
+# Playwright
+/test-results/
+/playwright-report/
+/.e2e/
