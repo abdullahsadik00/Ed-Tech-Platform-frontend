@@ -46,6 +46,7 @@ test('signing up with "Teach too" creates a student with a pending application',
   await page.fill('#email', applicant);
   await page.fill('#password', PASSWORD);
   await page.getByRole('button', { name: 'Teach too' }).click();
+  await page.check('#acceptTerms');
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.waitForURL(/\/student\/teach/);
   await expect(page.getByText('Your application is under review')).toBeVisible();

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
+import { LEGAL_VERSION } from '@/config/legal';
 
 const SignupPage = () => {
   const { signUp } = useAuth();
@@ -13,6 +14,7 @@ const SignupPage = () => {
   const [email, setEmail] = useState(invited?.email ?? '');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'STUDENT' | 'INSTRUCTOR'>('STUDENT');
+  const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -20,7 +22,7 @@ const SignupPage = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const result = await signUp({ firstName, lastName, email, password, role });
+    const result = await signUp({ firstName, lastName, email, password, role, acceptTerms: true, termsVersion: LEGAL_VERSION });
     setLoading(false);
     if (result.ok) {
       // Teaching needs admin approval (SEC-05): applicants start as students and can
@@ -140,6 +142,23 @@ const SignupPage = () => {
                 You&apos;ll start as a learner. Your request to teach goes to our team for review.
               </p>
             )}
+          </div>
+
+          <div className="flex items-start gap-2">
+            <input
+              id="acceptTerms"
+              type="checkbox"
+              required
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              className="mt-1 h-4 w-4 rounded border-gray-300"
+            />
+            <label htmlFor="acceptTerms" className="text-xs text-gray-600">
+              I agree to the{' '}
+              <Link to="/terms" target="_blank" className="text-primary underline">terms of service</Link> and the{' '}
+              <Link to="/privacy" target="_blank" className="text-primary underline">privacy policy</Link>. If I&apos;m under
+              18, a parent or guardian has agreed too.
+            </label>
           </div>
 
           <button

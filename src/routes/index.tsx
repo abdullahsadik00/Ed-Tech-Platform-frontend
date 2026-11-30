@@ -14,6 +14,8 @@ const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmail'));
 const AcceptInvitePage = lazy(() => import('@/pages/invite/AcceptInvite'));
 const Unauthorized = lazy(() => import('@/pages/Unauthorized'));
+const PrivacyPage = lazy(() => import('@/pages/legal/Privacy'));
+const TermsPage = lazy(() => import('@/pages/legal/Terms'));
 const CourseListing = lazy(() => import('@/pages/courses/CourseListing'));
 const CourseDetail = lazy(() => import('@/pages/courses/CourseDetail'));
 const CreateCourse = lazy(() => import('@/pages/instructor/CreateCourse'));
@@ -43,6 +45,8 @@ export const routes = createRoutesFromElements(
     <Route path="/verify-email" element={<VerifyEmailPage />} />
     <Route path="/invite" element={<AcceptInvitePage />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
+    <Route path="/privacy" element={<PrivacyPage />} />
+    <Route path="/terms" element={<TermsPage />} />
     <Route path="/courses" element={<CourseListing />} />
     <Route path="/courses/:id" element={<CourseDetail />} />
 

@@ -1,9 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { expect, request, type APIRequestContext, type Page } from '@playwright/test';
+import { LEGAL_VERSION } from '../../src/config/legal';
 
 export const FE = process.env.E2E_BASE_URL ?? 'http://localhost:4180';
 export const PASSWORD = 'correct-horse-battery-1';
+/** Signup records which version of the terms was accepted. */
+export const TERMS_VERSION = LEGAL_VERSION;
 
 let counter = 0;
 const runId = Date.now().toString(36);
@@ -24,7 +27,7 @@ async function apiContext() {
 /** Signs up through the public API. The returned context holds that user's session cookies. */
 export async function apiSignUp(firstName = 'Test', email = uniqueEmail(firstName)): Promise<ApiUser> {
   const api = await apiContext();
-  const res = await api.post('/api/auth/signup', { data: { firstName, lastName: 'Tester', email, password: PASSWORD } });
+  const res = await api.post('/api/auth/signup', { data: { firstName, lastName: 'Tester', email, password: PASSWORD, acceptTerms: true, termsVersion: TERMS_VERSION } });
   expect(res.status(), await res.text()).toBe(201);
   return { email, api };
 }
