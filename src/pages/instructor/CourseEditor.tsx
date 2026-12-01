@@ -5,6 +5,7 @@ import {
   Trash2,
   ArrowUp,
   ArrowDown,
+  Users,
   Pencil,
   ChevronDown,
   ChevronRight,
@@ -559,6 +560,12 @@ export default function CourseEditor() {
           </div>
         </div>
         <div className="flex gap-2 flex-shrink-0">
+          <Button size="sm" variant="outline" asChild>
+            <Link to={`/teacher/courses/${courseId}/learners`}>
+              <Users className="h-3.5 w-3.5 mr-1" />
+              Learners
+            </Link>
+          </Button>
           <Button
             size="sm"
             variant="outline"
