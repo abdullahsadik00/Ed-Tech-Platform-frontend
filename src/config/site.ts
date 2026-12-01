@@ -28,7 +28,7 @@ export const site = {
    * whatsapp: full international number, digits only (e.g. '919876543210'); email: an address.
    * Left empty, the button becomes "Create a free account" (/signup).
    */
-  pilot: { whatsapp: '', email: '' } as { whatsapp: string; email: string },
+  pilot: { whatsapp: '919823514449', email: '' } as { whatsapp: string; email: string },
 } as const;
 
 export type RepoKey = keyof typeof site.repos;
