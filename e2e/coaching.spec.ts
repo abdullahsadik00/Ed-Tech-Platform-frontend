@@ -12,8 +12,11 @@ test('/coaching tells an owner what it does, with real screenshots and the walkt
   await expect(page).toHaveURL(/\/coaching$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('See who watched every lesson');
 
-  // With no pilot contact configured, the call to action is a working sign-up link.
-  await expect(page.getByRole('link', { name: /Create a free account/ }).first()).toHaveAttribute('href', '/signup');
+  // The call to action opens WhatsApp with a prefilled message to the configured number.
+  const pilot = page.getByRole('link', { name: /Book a free pilot on WhatsApp/ }).first();
+  await expect(pilot).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{10,15}\?text=/);
+  await expect(pilot).toHaveAttribute('target', '_blank');
+  await expect(pilot).toHaveAttribute('rel', /noopener/);
 
   // Every screenshot loads (they're lazy, so scroll each into view).
   const shots = page.locator('main figure img');

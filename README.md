@@ -91,7 +91,7 @@ npm run e2e      # Playwright browser tests (see below)
 
 The script writes `public/coaching/*.webp`, `walkthrough.mp4` and the poster. Re-run it whenever the screens change.
 
-The "Book a free pilot" button reads `site.pilot` in `src/config/site.ts` (a WhatsApp number or an email address). Until one is set, the button says "Create a free account" and links to `/signup`.
+The "Book a free pilot" button reads `site.pilot` in `src/config/site.ts`. It's set to the maintainer's WhatsApp number, and opens WhatsApp with a prefilled pilot request. With no number or email set, it falls back to "Create a free account" (`/signup`).
 
 ### End-to-end tests
 
