@@ -83,13 +83,15 @@ npm run e2e      # Playwright browser tests (see below)
 
 ### Coaching-centre pitch kit
 
-`/coaching` is the landing page for coaching-centre owners (see `docs/memos/coaching-centre-pitch-kit.md`). Its screenshots and the walkthrough video show the real app running a demo centre, and are recorded by a script:
+`/coaching` is the landing page for coaching-centre owners (see `docs/memos/coaching-centre-pitch-kit.md`). Its screenshots show the real app running a demo centre, and are recorded by a script:
 
 1. In the backend, create the demo centre: `DEMO_CENTRE_PASSWORD=… APP_URL=<this app's URL> npm run demo:centre`.
 2. Start the app against that database, for example the e2e servers or `npm run build` plus `node e2e/support/prodlike-server.mjs`.
 3. Here, run `DEMO_CENTRE_PASSWORD=… npm run record:walkthrough`. It needs ffmpeg.
 
-The script writes `public/coaching/*.webp`, `walkthrough.mp4` and the poster. Re-run it whenever the screens change.
+The script writes `public/coaching/*.webp`. Re-run it whenever the screens change. It also writes a captioned screen recording (`walkthrough.mp4` and its poster), which the page no longer uses.
+
+The page's video is a 90-second overview film made with [Remotion](https://www.remotion.dev) in `video/`, a separate project with its own dependencies (see `video/README.md`). Copy its render to `public/coaching/overview.mp4` and its poster to `overview-poster.webp`.
 
 The "Book a free pilot" button reads `site.pilot` in `src/config/site.ts`. It's set to the maintainer's WhatsApp number, and opens WhatsApp with a prefilled pilot request. With no number or email set, it falls back to "Create a free account" (`/signup`).
 

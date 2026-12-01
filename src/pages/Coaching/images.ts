@@ -1,6 +1,6 @@
-// Screenshots and the walkthrough video of the real app running the "Sharma Classes"
+// Screenshots and the overview film of the real app running the "Sharma Classes"
 // demo centre (backend: npm run demo:centre). Served from public/ so they can be
-// re-recorded without code changes: npm run record:walkthrough (see README).
+// replaced without code changes. The film is made with Remotion in video/ (see video/README.md).
 const shot = (name: string, height: number) => ({
   src: `/coaching/${name}-1600.webp`,
   srcSmall: `/coaching/${name}-800.webp`,
@@ -16,6 +16,6 @@ export const coachingShots = {
 } as const;
 
 export const walkthrough = {
-  video: '/coaching/walkthrough.mp4',
-  poster: '/coaching/walkthrough-poster.webp',
+  video: '/coaching/overview.mp4',
+  poster: '/coaching/overview-poster.webp',
 } as const;

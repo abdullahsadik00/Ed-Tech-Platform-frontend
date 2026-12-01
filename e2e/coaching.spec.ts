@@ -5,7 +5,7 @@ import { apiSignUp, login, makeInstructor, newUserContext, publishedCourse, watc
 
 const errors: string[] = [];
 
-test('/coaching tells an owner what it does, with real screenshots and the walkthrough video', async ({ page }) => {
+test('/coaching tells an owner what it does, with real screenshots and the overview video', async ({ page }) => {
   watchErrors(page, errors);
   await page.goto('/');
   await page.getByRole('link', { name: 'For coaching centres' }).first().click();
@@ -28,11 +28,11 @@ test('/coaching tells an owner what it does, with real screenshots and the walkt
 
   // The video is served as MP4 and has a poster and a text alternative.
   const video = page.locator('video');
-  await expect(video).toHaveAttribute('poster', /walkthrough-poster\.webp$/);
-  const mp4 = await page.request.get('/coaching/walkthrough.mp4');
+  await expect(video).toHaveAttribute('poster', /overview-poster\.webp$/);
+  const mp4 = await page.request.get('/coaching/overview.mp4');
   expect(mp4.status()).toBe(200);
   expect(mp4.headers()['content-type']).toBe('video/mp4');
-  await expect(page.getByText('Read the walkthrough instead')).toBeVisible();
+  await expect(page.getByText('Read what the video shows instead')).toBeVisible();
 
   // What isn't built yet is said plainly.
   await expect(page.getByRole('heading', { name: 'Not yet' })).toBeVisible();
