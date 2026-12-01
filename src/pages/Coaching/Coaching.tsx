@@ -124,7 +124,7 @@ export default function Coaching() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <PilotButton />
             <a href="#walkthrough" className="inline-flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-900 hover:border-zinc-400">
-              <PlayCircle className="h-4 w-4" aria-hidden="true" /> Watch the 1-minute walkthrough
+              <PlayCircle className="h-4 w-4" aria-hidden="true" /> Watch the 90-second overview
             </a>
           </div>
           <p className="mt-3 text-sm text-zinc-500">Free 4-week pilot. I set it up for you; you bring one batch.</p>
@@ -161,28 +161,31 @@ export default function Coaching() {
 
         <section id="walkthrough" aria-labelledby="walkthrough-heading" className="scroll-mt-20 bg-zinc-900 text-white">
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-            <h2 id="walkthrough-heading" className="font-['Source_Serif_4_Variable',serif] text-3xl font-semibold">See it in about a minute</h2>
-            <p className="mt-2 text-zinc-300">A demo centre, “Sharma Classes”, from the owner’s side: batches, a lesson, and who’s keeping up.</p>
+            <h2 id="walkthrough-heading" className="font-['Source_Serif_4_Variable',serif] text-3xl font-semibold">See it in 90 seconds</h2>
+            <p className="mt-2 text-zinc-300">The problem, the product and how it’s built, shown on a demo centre, “Sharma Classes”. The video has music but no narration.</p>
             <video
               className="mt-6 w-full rounded-lg border border-zinc-700 bg-black"
               controls
               preload="none"
               playsInline
               poster={walkthrough.poster}
-              width={1280}
-              height={800}
+              width={1920}
+              height={1080}
             >
               <source src={walkthrough.video} type="video/mp4" />
               Your browser can’t play this video. <a href={walkthrough.video}>Download it</a> instead.
             </video>
             <details className="mt-4 text-sm text-zinc-300">
-              <summary className="cursor-pointer text-zinc-200">Read the walkthrough instead</summary>
+              <summary className="cursor-pointer text-zinc-200">Read what the video shows instead</summary>
               <ol className="mt-3 list-decimal space-y-1 pl-5">
-                <li>The owner of Sharma Classes signs in and switches to the centre.</li>
-                <li>The Members page lists the centre’s teachers and students.</li>
-                <li>The Class 10 Maths batch is organised into weekly lessons.</li>
-                <li>The Learners table shows each student’s progress and which lessons they finished.</li>
-                <li>A student sees the same batch on their side and works through it lesson by lesson.</li>
+                <li>Today: lesson links get buried in a busy batch group, nobody knows who watched, and parents get a guess.</li>
+                <li>The owner’s dashboard for the demo centre: 2 batches, 20 enrolments.</li>
+                <li>A private space: the Members page, where the owner invites teachers and students by email and gives each a role.</li>
+                <li>Each batch is organised week by week, with lessons that can be reordered.</li>
+                <li>A student works through the batch lesson by lesson; each finished lesson is recorded.</li>
+                <li>The Learners table shows each student’s progress and which lessons they finished; 4 of 12 are below 40%.</li>
+                <li>How it’s built: a React web app on Vercel, an Express API with cookie sessions, rate limits, tenant checks and an audit log, and PostgreSQL through Prisma, with each centre’s data kept separate in two layers.</li>
+                <li>The invitation: start a free 4-week pilot.</li>
               </ol>
             </details>
           </div>

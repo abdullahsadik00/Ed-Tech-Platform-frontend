@@ -1,0 +1,26 @@
+{
+  "name": "edtech-overview-video",
+  "private": true,
+  "description": "90-second product overview film for EdTech, made with Remotion.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render EdTechOverview out/edtech-overview.mp4",
+    "still": "remotion still EdTechOverview",
+    "audio": "node scripts/make-audio.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.12",
+    "typescript": "5.8.3"
+  }
+}

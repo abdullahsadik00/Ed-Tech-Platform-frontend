@@ -36,5 +36,5 @@ export default defineConfig({
   },
   base: '/', // Ensure base path is set correctly
   // Unit tests only; the browser tests in e2e/ run with Playwright (npm run e2e).
-  test: { exclude: ['**/node_modules/**', 'dist/**', 'e2e/**'] },
+  test: { exclude: ['**/node_modules/**', 'dist/**', 'e2e/**', 'video/**'] },
 });
