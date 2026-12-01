@@ -20,6 +20,8 @@ const CourseListing = lazy(() => import('@/pages/courses/CourseListing'));
 const CourseDetail = lazy(() => import('@/pages/courses/CourseDetail'));
 const CreateCourse = lazy(() => import('@/pages/instructor/CreateCourse'));
 const CourseEditor = lazy(() => import('@/pages/instructor/CourseEditor'));
+const CourseLearners = lazy(() => import('@/pages/instructor/CourseLearners'));
+const CoachingPage = lazy(() => import('@/pages/Coaching/Coaching'));
 const CoursePlayer = lazy(() => import('@/pages/learn/CoursePlayer'));
 const ApplyToTeach = lazy(() => import('@/pages/teach/ApplyToTeach'));
 const AdminApplications = lazy(() => import('@/pages/admin/AdminApplications'));
@@ -45,6 +47,7 @@ export const routes = createRoutesFromElements(
     <Route path="/verify-email" element={<VerifyEmailPage />} />
     <Route path="/invite" element={<AcceptInvitePage />} />
     <Route path="/unauthorized" element={<Unauthorized />} />
+    <Route path="/coaching" element={<CoachingPage />} />
     <Route path="/privacy" element={<PrivacyPage />} />
     <Route path="/terms" element={<TermsPage />} />
     <Route path="/courses" element={<CourseListing />} />
@@ -78,6 +81,7 @@ export const routes = createRoutesFromElements(
           <Route path="courses" element={<Courses />} />
           <Route path="courses/new" element={<CreateCourse />} />
           <Route path="courses/:id/edit" element={<CourseEditor />} />
+          <Route path="courses/:id/learners" element={<CourseLearners />} />
           <Route path="assignments" element={<ComingSoon label="Assignments" />} />
           <Route path="schedule" element={<ComingSoon label="Schedule" />} />
           <Route path="students" element={<ComingSoon label="Students" />} />

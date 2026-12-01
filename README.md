@@ -81,6 +81,18 @@ npm test         # Vitest unit tests (media URL safety, API client, session expi
 npm run e2e      # Playwright browser tests (see below)
 ```
 
+### Coaching-centre pitch kit
+
+`/coaching` is the landing page for coaching-centre owners (see `docs/memos/coaching-centre-pitch-kit.md`). Its screenshots and the walkthrough video show the real app running a demo centre, and are recorded by a script:
+
+1. In the backend, create the demo centre: `DEMO_CENTRE_PASSWORD=… APP_URL=<this app's URL> npm run demo:centre`.
+2. Start the app against that database, for example the e2e servers or `npm run build` plus `node e2e/support/prodlike-server.mjs`.
+3. Here, run `DEMO_CENTRE_PASSWORD=… npm run record:walkthrough`. It needs ffmpeg.
+
+The script writes `public/coaching/*.webp`, `walkthrough.mp4` and the poster. Re-run it whenever the screens change.
+
+The "Book a free pilot" button reads `site.pilot` in `src/config/site.ts` (a WhatsApp number or an email address). Until one is set, the button says "Create a free account" and links to `/signup`.
+
 ### End-to-end tests
 
 `e2e/` holds Playwright tests for the critical journeys: sign-up and instructor approval,

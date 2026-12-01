@@ -82,6 +82,9 @@ export function Nav() {
           EdTech
         </Link>
         <ul className="hidden items-center gap-5 text-sm text-zinc-600 lg:flex">
+          <li>
+            <Link to="/coaching" className="font-medium text-blue-700 hover:text-blue-900">For coaching centres</Link>
+          </li>
           {LINKS.map((l) => (
             <li key={l.href}>
               <a href={l.href} className="hover:text-zinc-950">
@@ -109,6 +112,9 @@ export function Nav() {
       {open && (
         <div id="mobile-menu" className="border-t border-zinc-200 bg-[#fbfaf7] px-4 pb-5 pt-2 md:hidden">
           <ul className="divide-y divide-zinc-200">
+            <li>
+              <Link to="/coaching" className="block py-3 text-base font-medium text-blue-700" onClick={() => setOpen(false)}>For coaching centres</Link>
+            </li>
             {LINKS.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className="block py-3 text-base text-zinc-800" onClick={() => setOpen(false)}>

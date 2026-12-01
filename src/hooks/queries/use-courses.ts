@@ -222,3 +222,32 @@ export function useReorderLessons() {
     },
   });
 }
+
+export type CourseLearner = {
+  userId: number;
+  name: string;
+  email?: string;
+  status: string;
+  enrolledAt: string;
+  lastActivity: string | null;
+  completedLessons: number;
+  totalLessons: number;
+  progress: number;
+  completedLessonIds: number[];
+};
+
+export type CourseLearners = {
+  course: { id: number; title: string };
+  lessons: { id: number; title: string; section: string }[];
+  learners: CourseLearner[];
+  pagination: { total: number; page: number; limit: number; pages: number };
+};
+
+/** Learners of a course and which lessons they finished (course managers only). */
+export function useCourseLearners(courseId: number, page = 1) {
+  return useQuery({
+    queryKey: ['courses', 'learners', courseId, page] as const,
+    queryFn: () => api.get<ApiResponse<CourseLearners>>(`/api/courses/${courseId}/learners?page=${page}&limit=50`),
+    enabled: courseId > 0,
+  });
+}

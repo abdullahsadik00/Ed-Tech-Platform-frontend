@@ -23,6 +23,12 @@ export const site = {
   } satisfies Record<string, RepoRef>,
   /** The repository the main "Star" and "Contribute" actions point at. */
   primaryRepo: 'frontend' as const,
+  /**
+   * Where "Book a free pilot" on /coaching goes. Fill in one (WhatsApp wins):
+   * whatsapp: full international number, digits only (e.g. '919876543210'); email: an address.
+   * Left empty, the button becomes "Create a free account" (/signup).
+   */
+  pilot: { whatsapp: '', email: '' } as { whatsapp: string; email: string },
 } as const;
 
 export type RepoKey = keyof typeof site.repos;
@@ -53,3 +59,16 @@ export const maintainerUrl = `${GITHUB}/${site.maintainer}`;
 
 /** GitHub REST API base used for public, unauthenticated reads (CSP: connect-src). */
 export const GITHUB_API = 'https://api.github.com';
+
+const PILOT_MESSAGE = "Hi, I run a coaching centre and I'd like to try a free 4-week EdTech pilot.";
+
+/** The "Book a free pilot" action: WhatsApp, then email, else sign-up. */
+export function pilotAction(): { href: string; label: string; external: boolean } {
+  const digits = site.pilot.whatsapp.replace(/\D/g, '');
+  if (digits) return { href: `https://wa.me/${digits}?text=${encodeURIComponent(PILOT_MESSAGE)}`, label: 'Book a free pilot on WhatsApp', external: true };
+  if (site.pilot.email) {
+    const q = `subject=${encodeURIComponent('Free 4-week pilot')}&body=${encodeURIComponent(PILOT_MESSAGE)}`;
+    return { href: `mailto:${site.pilot.email}?${q}`, label: 'Book a free pilot', external: true };
+  }
+  return { href: '/signup', label: 'Create a free account', external: false };
+}
